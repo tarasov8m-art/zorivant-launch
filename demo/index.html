@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070c14">
+  <link rel="icon" href="assets/logo-z-bolt.png">
+  <title>ZORIVANT ⚡ - Интерактивный прототип v8 (Мобилка + ПК)</title>
+  <script src="brand-config.js"></script>
+  <style>
+    :root {
+      --bg: #070c14;
+      --panel: rgba(15, 23, 42, 0.86);
+      --panel-2: rgba(20, 31, 56, 0.92);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --holo: linear-gradient(100deg, #10b981, #22d3ee, #6366f1, #c084fc, #fbbf24, #10b981);
+      --user-accent: #22d3ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.16), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Режим съёмки (Streamer Mode) - мгновенный блюр всех чувствительных данных */
+    body.streamer-mode [data-sensitive="true"] {
+      filter: blur(8px) saturate(0.4);
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.18s ease;
+    }
+    body.streamer-mode [data-admin-only="true"] {
+      display: none !important;
+    }
+    .rec-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    body.streamer-mode .rec-badge { display: inline-flex; }
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @keyframes holoFlow { 0% { background-position: 0% center; } 100% { background-position: 240% center; } }
+
+    .holo-text {
+      background: var(--holo);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: holoFlow 6s linear infinite;
+    }
+
+    /* Верхняя панель управления прототипом */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 12, 20, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid rgba(34, 211, 238, 0.65);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip-btn, .role-select {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.85);
+      color: #f8fafc;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn.is-on {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fecaca;
+    }
+
+    /* Навигация экранов */
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 72px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-btn:hover { background: rgba(30, 41, 59, 0.7); color: #fff; }
+    .nav-btn.is-active {
+      background: linear-gradient(95deg, rgba(16, 185, 129, 0.22), rgba(99, 102, 241, 0.26));
+      border-color: rgba(34, 211, 238, 0.4);
+      color: #fff;
+    }
+    .tag {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.16);
+      color: #67e8f9;
+      font-weight: 700;
+    }
+
+    .screen { display: none; gap: 16px; }
+    .screen.is-active { display: grid; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: clamp(18px, 2.6vw, 26px);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 22px; }
+    .card h3 { margin: 0 0 10px; font-size: 17px; }
+    .muted { color: var(--muted); font-size: 14px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    /* Профили и голографическая рамка */
+    .profile-box {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(7, 12, 20, 0.72);
+      border: 2px solid var(--user-accent);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--user-accent) 32%, transparent);
+    }
+    .profile-box.is-holo {
+      border: 2px solid transparent;
+      background:
+        linear-gradient(#091120, #091120) padding-box,
+        var(--holo) border-box;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.25);
+    }
+    .profile-box.no-neon { box-shadow: none !important; }
+    .avatar-ring {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      padding: 3px;
+      background: var(--holo);
+      flex-shrink: 0;
+    }
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-right: 6px;
+      margin-top: 4px;
+    }
+    .badge-owner { background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.5); color: #fde68a; }
+    .badge-founder { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.5); color: #a7f3d0; }
+    .badge-beta { background: rgba(192, 132, 252, 0.18); border: 1px solid rgba(192, 132, 252, 0.5); color: #e9d5ff; }
+    .badge-medal {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      color: #bae6fd;
+      cursor: pointer;
+    }
+
+    /* Кнопки */
+    .btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.85);
+      color: #fff;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      border: 0;
+      background: linear-gradient(95deg, #10b981, #06b6d4, #6366f1);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    /* Тарифные кнопки */
+    .tier-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .tier-btn.is-active {
+      background: rgba(34, 211, 238, 0.2);
+      border-color: #22d3ee;
+    }
+
+    /* Чат и слэш-команды */
+    .chat-log {
+      display: grid;
+      gap: 10px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(7, 12, 20, 0.78);
+      border: 1px solid var(--border);
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.65);
+      font-size: 13.5px;
+    }
+    .msg-miles {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(99, 102, 241, 0.16));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    .msg-shadow {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+    }
+    .cmd-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .cmd-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #7dd3fc;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Водяной знак на закрытом документе (3-слойная защита от слива) */
+    .protected-doc {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(7, 12, 20, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      user-select: none;
+    }
+    .watermark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      align-content: center;
+      opacity: 0.11;
+      transform: rotate(-18deg);
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fbbf24;
+      text-align: center;
+    }
+
+    /* Кнопка справки ? */
+    .help-q {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .help-drawer {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      font-size: 13px;
+      color: #e0f2fe;
+    }
+    .help-drawer.is-open { display: block; }
+
+    /* Карта встречи */
+    .map-canvas {
+      position: relative;
+      height: 220px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 52% 48%, rgba(34, 211, 238, 0.18), transparent 45%),
+        repeating-linear-gradient(0deg, rgba(148,163,184,0.08) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(148,163,184,0.08) 0 1px, transparent 1px 28px),
+        #0a1528;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .meetup-pin {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.24);
+      border: 2px solid #10b981;
+      color: #d1fae5;
+      font-weight: 800;
+      box-shadow: 0 0 30px rgba(16, 185, 129, 0.55);
+    }
+    .meetup-pin.is-live { display: inline-flex; }
+
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        display: flex;
+        overflow-x: auto;
+        gap: 6px;
+        padding: 8px;
+      }
+      .nav-btn { width: auto; white-space: nowrap; font-size: 13px; padding: 8px 11px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="assets/logo-z-bolt.png" data-brand-logo="true" alt="ZORIVANT">
+        <span class="holo-text" data-brand-name="true">ZORIVANT ⚡</span>
+        <span class="tag">Прототип v8</span>
+      </div>
+      <div class="controls">
+        <span class="rec-badge"><span class="rec-dot"></span>REC - Защита кадра активна</span>
+        <button type="button" class="chip-btn" id="btnStreamer">Режим съёмки: ВЫКЛ</button>
+        <select id="roleSwitch" class="role-select" aria-label="Роль для предпросмотра">
+          <option value="5">Роль: Владелец (ур. 5)</option>
+          <option value="3">Роль: Админ / Модератор (ур. 3)</option>
+          <option value="2">Роль: Участник (ур. 2)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <nav class="sidebar" aria-label="Разделы прототипа">
+      <button type="button" class="nav-btn" data-screen="scr-home">Главная и Релизы <span class="tag">Live</span></button>
+      <button type="button" class="nav-btn is-active" data-screen="scr-profile">Профиль и Тарифы <span class="tag">v8</span></button>
+      <button type="button" class="nav-btn" data-screen="scr-clubs">Клубы и ТОП-10 <span class="tag">MVP</span></button>
+      <button type="button" class="nav-btn" data-screen="scr-chat">Чат и Майлс <span class="tag">WSS</span></button>
+      <button type="button" class="nav-btn" data-screen="scr-staff" id="navStaffBtn" data-admin-only="true">Штаб и Справочник <span class="tag">?</span></button>
+      <button type="button" class="nav-btn" data-screen="scr-map">Живая карта <span class="tag">2027</span></button>
+    </nav>
+
+    <main>
+      <!-- ЭКРАН 1: Главная и бесшовные релизы -->
+      <section class="screen" id="scr-home">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2>Бесшовный релиз без отключения сайта <button type="button" class="help-q" data-help="h-release">?</button></h2>
+            <span class="badge badge-founder">WebSocket: 0.2 сек</span>
+          </div>
+          <div class="help-drawer" id="h-release">
+            <strong>Как это работает:</strong> новая фича загружается в скрытом виде (только Владелец и beta_tester). По таймеру сервер через WebSocket включает её всем без падения сайта и показывает видео-обзор.
+          </div>
+          <p class="muted" id="releaseDesc">До бесшовного включения обновления «Клубы прогресса 1.1» осталось:</p>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0;">
+            <strong id="releaseTimer" style="font-size:32px;font-variant-numeric:tabular-nums;">00:00:05</strong>
+            <button type="button" class="btn btn-primary" id="btnSimRelease">Включить момент 00:00 сейчас</button>
+          </div>
+          <div id="releaseShowcase" style="display:none;padding:16px;border-radius:16px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.45);">
+            <strong>Обновление включено автономно без перезагрузки!</strong>
+            <p class="muted" style="margin:6px 0 0;">Вместо таймера участникам открылась видео-карточка «Что нового и как пользоваться за 30 секунд», а в общий чат ушёл системный анонс.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>ZORIVANT ID #1001+</h3>
+            <p class="muted">Единый постоянный номер участника, защита от двойников (анти-омоглифы кириллица/латиница) и бейджи Founders.</p>
+          </div>
+          <div class="card">
+            <h3>Конфиденциальные поля</h3>
+            <p class="muted">Попробуйте нажать <strong>«Режим съёмки»</strong> в шапке:</p>
+            <div style="font-size:13px;margin-top:8px;">
+              IP входа: <strong data-sensitive="true">185.44.12.91 (Сахалин)</strong><br>
+              Почта: <strong data-sensitive="true">owner@zorivant.ru</strong>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Работа в РФ без VPN</h3>
+            <p class="muted">Сервер Selectel (Москва/СПб), PostgreSQL 16 + RLS, HttpOnly cookie, автобэкапы и строгий CSP.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 2: Профиль, медаль 2027 и примерочная тарифов -->
+      <section class="screen is-active" id="scr-profile">
+        <div class="card">
+          <h2>Живой профиль и визуальная лестница <button type="button" class="help-q" data-help="h-profile">?</button></h2>
+          <div class="help-drawer" id="h-profile">
+            <strong>Примерочная тарифов (раздел 11 ТЗ v8):</strong> участник может примерить стиль Free / Premium / VIP / Ultimate, цвет и неон локально без списаний и без получения прав администратора.
+          </div>
+
+          <div class="profile-box is-holo" id="previewProfileBox" style="margin-top:14px;">
+            <div class="avatar-ring"><img src="assets/sergey_owner.jpg" alt="Сергей"></div>
+            <div style="flex:1;min-width:220px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong id="previewName" class="holo-text" style="font-size:22px;">Сергей (Владелец)</strong>
+                <span style="font-family:monospace;color:#94a3b8;">#1001</span>
+              </div>
+              <div>
+                <span class="badge badge-owner" id="previewRoleBadge">Уровень 5 - Владелец</span>
+                <span class="badge badge-founder">FOUNDER #001</span>
+                <button type="button" class="badge badge-medal" id="btnMedalInfo">Медаль: Новый год 2027</button>
+              </div>
+              <div class="muted" style="margin-top:8px;font-size:13px;">
+                Город: Иркутск / Сахалин · Статус: <strong style="color:#e2e8f0;">Открыт к новым идеям</strong> · Регистрация: 25.12.2026<br>
+                Служебная строка (видна только 4+): <span data-sensitive="true">Устройство: Android Chrome · Вход: 17:05:14</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="medalInfoBox" style="display:none;margin-top:12px;padding:14px;border-radius:14px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.4);font-size:13.5px;">
+            <strong>Медаль «Новый год 2027»</strong><br>
+            За что выдана: Новогоднее письмо самому себе в 2028 год · Дата: 01.01.2027 00:02 МСК · Кем выдана: Система ZORIVANT<br>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer;">
+              <input type="checkbox" id="toggleMedalVis" checked>
+              <span id="medalVisText">Видимость: Публично (администрация видит всегда)</span>
+            </label>
+          </div>
+
+          <div style="margin-top:18px;">
+            <h3>Бесплатная примерочная оформления (без списаний):</h3>
+            <div class="tier-bar">
+              <button type="button" class="btn tier-btn is-active" data-tier="owner">Владелец (Голография)</button>
+              <button type="button" class="btn tier-btn" data-tier="free">Free (0 ₽)</button>
+              <button type="button" class="btn tier-btn" data-tier="premium">Premium (199 ₽)</button>
+              <button type="button" class="btn tier-btn" data-tier="vip">VIP (499 ₽)</button>
+              <button type="button" class="btn tier-btn" data-tier="ultimate">Ultimate (999 ₽)</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;">
+              <label style="display:inline-flex;align-items:center;gap:8px;">
+                Цвет ника / рамки (Color Picker):
+                <input type="color" id="colorPicker" value="#22d3ee" style="width:36px;height:28px;border:0;background:none;cursor:pointer;">
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="neonToggle" checked>
+                Неоновое свечение ВКЛ
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Пример участника с флагом beta_tester (50 запросов/день к Майлсу) и исключением 18+</h3>
+          <p class="muted" style="margin:0 0 12px;">
+            <strong>Арсений #1002</strong> (Иркутск) - <span class="badge badge-beta">beta_tester (Ultimate без карты · 50 ИИ/день)</span>
+            <span class="badge badge-founder">owner_age_override (выдано Владельцем)</span>
+          </p>
+          <div style="padding:12px 14px;border-radius:14px;background:rgba(7,12,20,0.72);border:1px solid var(--border);font-size:13.5px;">
+            <strong>Мои рефералы (привязка по нику при регистрации):</strong><br>
+            <span class="muted">bob_markov (#1048) указал при входе «От участника: Arseniy_Posedko» -> взаимное уведомление отправлено, бонусы начислены обоим (защита от твинков пройдена).</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 3: Клубы прогресса и ТОП-10 -->
+      <section class="screen" id="scr-clubs">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Клуб прогресса: «Запуск 2027»</h2>
+            <p class="muted">Личные цели, недельные отчёты и взаимопомощь без штрафов за пропуски.</p>
+            <div style="display:grid;gap:10px;margin-top:14px;">
+              <label style="display:flex;gap:10px;align-items:center;"><input type="checkbox" checked> Запустить zorivant.ru с HTTPS и Founders</label>
+              <label style="display:flex;gap:10px;align-items:center;"><input type="checkbox" checked> Написать новогоднее письмо себе в 2028</label>
+              <label style="display:flex;gap:10px;align-items:center;"><input type="checkbox"> Сдать первый недельный отчёт в клубе</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Базовый ТОП-10 месяца (MVP)</h2>
+            <p class="muted">Баллы за реальную пользу (отчёты, помощь в клубах, одобренные идеи). Накрутка спамом блокируется.</p>
+            <ol style="margin:12px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px;">
+              <li><strong>Арсений #1002</strong> - 480 баллов (Иркутск)</li>
+              <li><strong>Анна #1014</strong> - 435 баллов (Новосибирск)</li>
+              <li><strong>Дмитрий #1021</strong> - 390 баллов (Южно-Сахалинск)</li>
+              <li><strong>Максим #1035</strong> - 340 баллов (Москва)</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 4: Чат, Майлс и слэш-команды -->
+      <section class="screen" id="scr-chat">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 data-chat-title="true">Чат платформы ZORIVANT ⚡ и ИИ-помощник Майлс</h2>
+            <span class="badge badge-founder" id="undercoverBadge" style="display:none;">Режим /undercover: скрытый вид</span>
+          </div>
+          <p class="muted">Команды автоматически фильтруются под выбранную вверху роль. Наказания работают и командами, и в 2 клика кнопками:</p>
+          <div class="cmd-list" id="cmdBar"></div>
+          <div class="chat-log" id="chatLog">
+            <div class="msg"><strong>Арсений #1002:</strong> Проверил мобильную версию на 390px - меню не обрезается, таймер летает!</div>
+            <div class="msg msg-miles"><strong>Майлс (ИИ-система · квота тестера 50/день):</strong> Все узлы Selectel РФ (пул ru-3b) в норме (задержка 18 мс). Квота ИИ-шлюза на сегодня: 14% из лимита.</div>
+            <div class="msg msg-shadow" data-sensitive="true"><strong>[Служебная метка 3+] Спамер #1991 (теневой бан /shadowmute):</strong> Сообщение скрыто от всех, кроме автора и администрации.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 5: Штаб, Справочник Владельца и Анти-слив -->
+      <section class="screen" id="scr-staff">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Рубильник ИИ и Справочник Владельца <button type="button" class="help-q" data-help="h-otp">?</button></h2>
+            <div class="help-drawer" id="h-otp">
+              <strong>3 шага:</strong> 1) Запросите одноразовый OTP в пуш-боте Владельца. 2) Введите 6 цифр ниже. 3) ИИ-шлюз отключится за 1 секунду, основной сайт продолжит работать, а попытка попадёт в неизменяемый Audit Log.
+            </div>
+            <p class="muted" style="margin-top:8px;">Критические операции (отключение ИИ, экстренный режим) работают строго с одноразовым OTP Владельца.</p>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <input type="text" id="otpDemo" placeholder="OTP-код (демо: 774210)" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:#070c14;color:#fff;width:190px;">
+              <button type="button" class="btn btn-danger" id="btnKillDemo">Отключить ИИ-шлюз</button>
+            </div>
+            <div id="otpResult" class="muted" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <h2>Защищённый служебный документ (3 слоя)</h2>
+            <p class="muted">Скрытый серверный маршрут (404 для обычных юзеров), вход по Trusted Device + Passkey/2FA, автоскрытие в «Режиме съёмки» и персональный водяной знак.</p>
+            <div class="protected-doc" data-sensitive="true">
+              <div class="watermark-layer" aria-hidden="true">
+                <span>ID #1001 · 25.12</span><span>ID #1001 · 25.12</span><span>ID #1001 · 25.12</span>
+                <span>ZORIVANT SECURE</span><span>ID #1001 · 25.12</span><span>ZORIVANT SECURE</span>
+              </div>
+              <div style="position:relative;z-index:2;font-size:13.5px;">
+                <strong>Регламент модерации v1.0 (Закрытый контур):</strong><br>
+                1. Разглашать факт теневого бана (/shadowmute) участникам запрещено.<br>
+                2. Любая попытка выпытать у Майлса ключи или устройство сервера автоматически замораживает права админа и отправляет алерт Владельцу.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 6: Живая карта встреч -->
+      <section class="screen" id="scr-map">
+        <div class="card">
+          <h2>«Живая карта» встреч с командой (Пилот 2027) <button type="button" class="help-q" data-help="h-map">?</button></h2>
+          <div class="help-drawer" id="h-map">
+            <strong>Безопасность геопозиции:</strong> метка никогда не включается автоматически по таймеру. Вы включаете её вручную уже на месте встречи, с автовыключением через 2 часа и мгновенной кнопкой скрытия.
+          </div>
+          <p class="muted">Событие: «Живое общение с командой ZORIVANT (Иркутск, Нижняя набережная)» - анонс в чат за 24 часа.</p>
+          <div class="map-canvas" style="margin:14px 0;">
+            <div style="position:absolute;top:12px;left:14px;font-size:12px;color:#94a3b8;">Яндекс / 2ГИС слой (работает в РФ без VPN) · Иркутск</div>
+            <div class="meetup-pin" id="meetupPin">Команда ZORIVANT здесь (автовыключение через 2 ч)</div>
+            <div id="meetupHiddenLabel" class="muted">Геометка скрыта до ручного подтверждения команды</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnPinOn">Мы на месте - показать точку (2 часа)</button>
+            <button type="button" class="btn btn-danger" id="btnPinOff">Скрыть метку немедленно</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // White-Label конфиг из brand-config.js
+      var BRAND = window.ZORIVANT_BRAND || {
+        displayName: "ZORIVANT ⚡",
+        logoSrc: "assets/logo-z-bolt.png",
+        chatTitle: "Чат платформы ZORIVANT ⚡ и ИИ-помощник Майлс"
+      };
+      document.querySelectorAll("[data-brand-name]").forEach(function (el) { el.textContent = BRAND.displayName; });
+      document.querySelectorAll("[data-brand-logo]").forEach(function (el) { el.src = BRAND.logoSrc; });
+      document.querySelectorAll("[data-chat-title]").forEach(function (el) { el.textContent = BRAND.chatTitle; });
+
+      // Переключение экранов
+      var navBtns = document.querySelectorAll(".nav-btn");
+      var screens = document.querySelectorAll(".screen");
+      navBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-screen");
+          navBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          screens.forEach(function (s) { s.classList.toggle("is-active", s.id === target); });
+        });
+      });
+
+      // Режим съёмки (Streamer Mode)
+      var btnStreamer = document.getElementById("btnStreamer");
+      function toggleStreamer() {
+        var on = document.body.classList.toggle("streamer-mode");
+        btnStreamer.classList.toggle("is-on", on);
+        btnStreamer.textContent = on ? "Режим съёмки: ВКЛ" : "Режим съёмки: ВЫКЛ";
+      }
+      btnStreamer.addEventListener("click", toggleStreamer);
+      document.addEventListener("keydown", function (e) {
+        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          toggleStreamer();
+        }
+      });
+
+      // Подсказки «Справочника Владельца» (?)
+      document.querySelectorAll(".help-q").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-help");
+          document.getElementById(id).classList.toggle("is-open");
+        });
+      });
+
+      // Демо бесшовного релиза 00:00
+      document.getElementById("btnSimRelease").addEventListener("click", function () {
+        document.getElementById("releaseTimer").textContent = "00:00:00";
+        document.getElementById("releaseDesc").textContent = "Релиз «Клубы прогресса 1.1» открыт без остановки сервера:";
+        document.getElementById("releaseShowcase").style.display = "block";
+      });
+
+      // Медаль 2027 и приватность
+      document.getElementById("btnMedalInfo").addEventListener("click", function () {
+        var box = document.getElementById("medalInfoBox");
+        box.style.display = box.style.display === "none" ? "block" : "none";
+      });
+      document.getElementById("toggleMedalVis").addEventListener("change", function (e) {
+        document.getElementById("medalVisText").textContent = e.target.checked
+          ? "Видимость: Публично (администрация видит всегда)"
+          : "Видимость: Скрыто для участников (администрация видит всегда)";
+      });
+
+      // Примерочная тарифов и стилей (раздел 11 ТЗ v8)
+      var pBox = document.getElementById("previewProfileBox");
+      var pName = document.getElementById("previewName");
+      var pBadge = document.getElementById("previewRoleBadge");
+      var colorPicker = document.getElementById("colorPicker");
+      var neonToggle = document.getElementById("neonToggle");
+
+      function applyTier(tier) {
+        pBox.classList.remove("is-holo");
+        pName.classList.remove("holo-text");
+        pName.style.color = "";
+        if (tier === "owner") {
+          pBox.classList.add("is-holo");
+          pName.classList.add("holo-text");
+          pBadge.textContent = "Уровень 5 - Владелец (Голография)";
+        } else if (tier === "free") {
+          document.documentElement.style.setProperty("--user-accent", "#94a3b8");
+          pName.style.color = "#f8fafc";
+          pBadge.textContent = "Примерочная: Free (0 ₽)";
+        } else if (tier === "premium") {
+          document.documentElement.style.setProperty("--user-accent", "#38bdf8");
+          pName.style.color = "#7dd3fc";
+          pBadge.textContent = "Примерочная: Premium (199 ₽/мес)";
+        } else if (tier === "vip") {
+          document.documentElement.style.setProperty("--user-accent", "#c084fc");
+          pName.style.color = "#e9d5ff";
+          pBadge.textContent = "Примерочная: VIP (499 ₽/мес)";
+        } else {
+          pBox.classList.add("is-holo");
+          pName.classList.add("holo-text");
+          pBadge.textContent = "Примерочная: Ultimate (999 ₽/мес - конструктор)";
+        }
+      }
+      document.querySelectorAll(".tier-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".tier-btn").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          applyTier(btn.getAttribute("data-tier"));
+        });
+      });
+      colorPicker.addEventListener("input", function (e) {
+        pBox.classList.remove("is-holo");
+        pName.classList.remove("holo-text");
+        document.documentElement.style.setProperty("--user-accent", e.target.value);
+        pName.style.color = e.target.value;
+      });
+      neonToggle.addEventListener("change", function (e) {
+        pBox.classList.toggle("no-neon", !e.target.checked);
+      });
+
+      // Ролевой список слэш-команд в чате
+      var roleCommands = {
+        "2": [
+          { cmd: "/help", reply: "Майлс: Доступны /ask, /status, /card, /idea, /report, /devices." },
+          { cmd: "/ask", reply: "Майлс (Участник): Подскажу по целям, клубам и правилам ZORIVANT." },
+          { cmd: "/status", reply: "Система: Все контуры zorivant.ru (Selectel РФ) работают штатно." },
+          { cmd: "/card", reply: "Система: Сформирована карточка недельного прогресса 9:16." }
+        ],
+        "3": [
+          { cmd: "/help", reply: "Майлс (Админ 3): Доступен рабочий контур модерации (/queue, /case, /duty, /shadowmute, /undercover). Ядро сервера изолировано." },
+          { cmd: "/undercover", reply: "Система: Режим внедрения активирован - бейдж админа скрыт от участников, права и audit_log работают, маску видят только 4+ и Владелец." },
+          { cmd: "/duty", reply: "Система: Вы заступили на дежурство модератора. Очередь жалоб: 0." },
+          { cmd: "/shadowmute", reply: "Система: Теневой мут активирован (пометка видна только администрации)." },
+          { cmd: "/explain 4.7", reply: "Майлс: Пункт 4.7 - запрет спама. Попытка выпытать закрытые ключи сервера заблокирована." }
+        ],
+        "5": [
+          { cmd: "/diagnostics", reply: "Майлс (Владелец): Selectel ru-3b CPU 12%, RAM 1.4/4 ГБ, PostgreSQL WORM-бэкап OK (03:00 МСК), 0 ошибок." },
+          { cmd: "/undercover", reply: "Система: Режим внедрения включён - Вы отображаетесь как обычный участник, все права Владельца сохранены." },
+          { cmd: "/protect", reply: "Система: Решение защищено флагом owner_protected (админы не могут отменить)." },
+          { cmd: "/emergency", reply: "Система: Для активации экстренного режима введите одноразовый OTP во вкладке Штаб." },
+          { cmd: "/revenue", reply: "Финансы (Владелец): Активных платных подписок 120, маржа выше порога Pmin (раздел 45)." }
+        ]
+      };
+      var cmdBar = document.getElementById("cmdBar");
+      var chatLog = document.getElementById("chatLog");
+      var roleSwitch = document.getElementById("roleSwitch");
+      var navStaffBtn = document.getElementById("navStaffBtn");
+      var undercoverBadge = document.getElementById("undercoverBadge");
+
+      function syncAdminVisibility() {
+        var isAdmin = Number(roleSwitch.value) >= 3;
+        navStaffBtn.style.display = isAdmin ? "flex" : "none";
+        if (!isAdmin && document.getElementById("scr-staff").classList.contains("is-active")) {
+          document.querySelector('button[data-screen="scr-home"]').click();
+        }
+      }
+
+      function renderCommands() {
+        syncAdminVisibility();
+        var r = roleSwitch.value;
+        cmdBar.innerHTML = "";
+        (roleCommands[r] || roleCommands["2"]).forEach(function (item) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "cmd-pill";
+          b.textContent = item.cmd;
+          b.addEventListener("click", function () {
+            if (item.cmd === "/undercover") {
+              undercoverBadge.style.display = undercoverBadge.style.display === "none" ? "inline-flex" : "none";
+            }
+            var d = document.createElement("div");
+            d.className = "msg msg-miles";
+            d.innerHTML = "<strong>" + item.cmd + " -></strong> " + item.reply;
+            chatLog.appendChild(d);
+            chatLog.scrollTop = chatLog.scrollHeight;
+          });
+          cmdBar.appendChild(b);
+        });
+      }
+      roleSwitch.addEventListener("change", renderCommands);
+      renderCommands();
+
+      // Демо рубильника OTP
+      document.getElementById("btnKillDemo").addEventListener("click", function () {
+        var code = document.getElementById("otpDemo").value.trim();
+        var out = document.getElementById("otpResult");
+        if (code === "774210") {
+          out.style.color = "#6ee7b7";
+          out.textContent = "OTP подтверждён: ИИ-шлюз безопасно переведён в паузу, основной сайт работает, запись внесена в неизменяемый audit_log.";
+        } else {
+          out.style.color = "#fca5a5";
+          out.textContent = "Отказ: неверный OTP-код (для демо введите 774210). Попытка зафиксирована в журнале безопасности.";
+        }
+      });
+
+      // Живая карта: ручное включение и мгновенное скрытие
+      document.getElementById("btnPinOn").addEventListener("click", function () {
+        document.getElementById("meetupPin").classList.add("is-live");
+        document.getElementById("meetupHiddenLabel").style.display = "none";
+      });
+      document.getElementById("btnPinOff").addEventListener("click", function () {
+        document.getElementById("meetupPin").classList.remove("is-live");
+        document.getElementById("meetupHiddenLabel").style.display = "block";
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -4,6 +4,7 @@ Disallow: /api/
 Disallow: /admin/
 Disallow: /staff-chat/
 Disallow: /moderation-log/
+Disallow: /demo/
 
 Sitemap: https://zorivant.ru/sitemap.xml
 Host: https://zorivant.ru
