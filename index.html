@@ -1460,9 +1460,11 @@
               <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Персональный билет Основателя сформирован</div>
               <canvas id="ticketCanvas" width="1080" height="1920"></canvas>
               <div class="ticket-actions">
-                <a id="downloadTicketBtn" class="btn btn-primary btn-sm" download="ZORIVANT_Founder_Ticket_9x16.png" href="#">Скачать PNG 9:16</a>
+                <a id="sendVkAppBtn" class="btn btn-primary btn-sm" href="https://vk.me/zorivant" target="_blank" rel="noopener noreferrer">Отправить заявку в ВК ZORIVANT</a>
+                <a id="downloadTicketBtn" class="btn btn-ghost btn-sm" download="ZORIVANT_Founder_Ticket_9x16.png" href="#">Скачать PNG 9:16</a>
                 <button type="button" class="btn btn-ghost btn-sm" id="btnNewTicket">Оформить другой билет</button>
               </div>
+              <div id="vkAppHint" style="margin-top:10px;font-size:13px;color:var(--text-2);">Нажмите «Отправить заявку в ВК ZORIVANT»: текст заявки скопируется сам, останется вставить его в диалог сообщества и прикрепить скачанный билет.</div>
             </div>
           </div>
         </div>
@@ -1525,6 +1527,7 @@
           © 2026-2027 ZORIVANT (zorivant.ru). Все данные хранятся на серверах в РФ (152-ФЗ).
         </div>
         <div class="footer-links">
+          <a href="https://vk.com/zorivant" target="_blank" rel="noopener noreferrer">Сообщество ВК ZORIVANT</a>
           <a href="#" id="footerPrivacyLink">Политика обработки ПДн (152-ФЗ)</a>
           <a href="#" id="shareSiteBtn">Скопировать ссылку zorivant.ru</a>
           <span id="shareToast" style="font-size:13px;color:var(--accent);"></span>
@@ -1925,11 +1928,38 @@
       }
       renderSlots();
 
+      var lastTicketData = null;
+      function buildVkApplicationText(t) {
+        if (!t) return "Заявка FOUNDER ZORIVANT: хочу в первую сотню Основателей!";
+        var num = String(t.num).padStart(3, "0");
+        var lines = [
+          "Заявка FOUNDER #" + num + " / 100 (zorivant.ru)",
+          "Имя: " + (t.name || ""),
+          "Город: " + (t.city || "Россия")
+        ];
+        if (t.social) lines.push("Профиль: " + t.social);
+        if (t.ref) lines.push("От участника: " + t.ref);
+        lines.push("Прошу принять меня в первую сотню Основателей ZORIVANT!");
+        return lines.join("\n");
+      }
+
       var savedTicket = storeGet("zorivant_last_ticket", null);
       if (savedTicket && savedTicket.name && savedTicket.num) {
+        lastTicketData = savedTicket;
         drawFounderTicket(savedTicket.name, savedTicket.city || "Россия", savedTicket.num);
         document.getElementById("ticketResult").classList.add("is-visible");
       }
+
+      document.getElementById("sendVkAppBtn").addEventListener("click", function () {
+        var msg = buildVkApplicationText(lastTicketData);
+        var hint = document.getElementById("vkAppHint");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(function () {
+            hint.style.color = "var(--accent)";
+            hint.textContent = "Текст заявки скопирован! Вставьте его в открывшемся диалоге vk.me/zorivant и отправьте Основателю.";
+          }).catch(function () {});
+        }
+      });
 
       document.getElementById("btnNewTicket").addEventListener("click", function () {
         document.getElementById("ticketResult").classList.remove("is-visible");
@@ -1967,20 +1997,21 @@
 
         if (mode === "founder") {
           slotsUsed = Math.min(100, slotsUsed + 1);
+          lastTicketData = { name: name, city: city, social: social, num: slotsUsed, ref: referrerNick.value.trim() };
           storeSet("zorivant_slots_used", slotsUsed);
-          storeSet("zorivant_last_ticket", { name: name, city: city, num: slotsUsed, ref: referrerNick.value.trim() });
+          storeSet("zorivant_last_ticket", lastTicketData);
           renderSlots();
           status.className = "form-status ok";
           var refNote = referrerNick.value.trim()
             ? " Привязан реферал: " + referrerNick.value.trim() + " (взаимный бонус учтён)."
             : "";
-          status.textContent = "Заявка принята! Зарезервирован номер FOUNDER #" + String(slotsUsed).padStart(3, "0") + " / 100." + refNote + " Именной билет готов ниже.";
+          status.textContent = "Заявка принята! Зарезервирован номер FOUNDER #" + String(slotsUsed).padStart(3, "0") + " / 100." + refNote + " Ниже можно скачать билет и в один клик отправить заявку в ВК ZORIVANT.";
           drawFounderTicket(name, city, slotsUsed);
           document.getElementById("ticketResult").classList.add("is-visible");
         } else {
           storeSet("zorivant_team_app", { name: name, age: age, city: city, role: document.getElementById("teamRoleSelect").value });
           status.className = "form-status ok";
-          status.textContent = "Заявка в команду ZORIVANT (" + document.getElementById("teamRoleSelect").value + ") принята! Мы свяжемся с Вами по указанной соцсети.";
+          status.innerHTML = 'Заявка в команду ZORIVANT (' + document.getElementById("teamRoleSelect").value + ') сформирована! Напишите нам напрямую в <a href="https://vk.me/zorivant" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">сообщество ВК ZORIVANT</a>, чтобы ускорить рассмотрение.';
           document.getElementById("ticketResult").classList.remove("is-visible");
         }
       });
