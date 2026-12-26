@@ -1,0 +1,1486 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070c14">
+  <title>ZORIVANT ⚡ - Твоя личность. Твои возможности. Твой мир | Открытие 01.01.2027</title>
+  <meta name="description" content="ZORIVANT ⚡ - живая цифровая платформа для общения, личных целей, клубов прогресса и ИИ-помощника. Торжественное открытие 01.01.2027 в 00:00 МСК. Набор первых 100 Основателей.">
+  <link rel="canonical" href="https://zorivant.ru/">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/push-icon-192.png">
+  <link rel="apple-touch-icon" href="assets/push-icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="brand-config.js"></script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ZORIVANT">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:url" content="https://zorivant.ru/">
+  <meta property="og:title" content="ZORIVANT - Торжественное открытие 01.01.2027 00:00 МСК">
+  <meta property="og:description" content="Мы не знаем, кто ты и откуда ты. Но если ты выбрал нас - мы точно поможем тебе реализовать свои идеи. Стань одним из первых 100 Основателей.">
+  <meta property="og:image" content="https://zorivant.ru/assets/social-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "ZORIVANT",
+    "url": "https://zorivant.ru/",
+    "inLanguage": "ru-RU",
+    "description": "Живая цифровая экосистема для общения, личного прогресса и развития с помощью ИИ."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #070c14;
+      --bg-2: #0c1424;
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-strong: rgba(17, 27, 48, 0.94);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --cyan: #22d3ee;
+      --sapphire: #6366f1;
+      --amethyst: #c084fc;
+      --gold: #fbbf24;
+      --holo: linear-gradient(100deg, #10b981, #22d3ee, #6366f1, #c084fc, #fbbf24, #10b981);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.16), transparent 38%),
+        radial-gradient(circle at 85% 18%, rgba(99, 102, 241, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(192, 132, 252, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+
+    /* Канвас снежинок и салюта (не мешает кликам) */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Шапка без обрезки на 390px */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 12, 20, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 17px;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(34, 211, 238, 0.7);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
+    .holo-text {
+      background: var(--holo);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: holoFlow 7s linear infinite;
+    }
+    @keyframes holoFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 240% center; }
+    }
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .main-nav a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .main-nav a:hover {
+      background: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.35);
+      color: #fff;
+    }
+    .nav-cta {
+      background: rgba(16, 185, 129, 0.16) !important;
+      border-color: rgba(16, 185, 129, 0.45) !important;
+      color: #a7f3d0 !important;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+    section {
+      padding: 56px 0;
+      scroll-margin-top: 84px;
+    }
+
+    /* Hero */
+    .hero {
+      padding-top: 44px;
+      padding-bottom: 48px;
+    }
+    .hero-card {
+      position: relative;
+      border-radius: 28px;
+      padding: clamp(24px, 4.5vw, 52px);
+      background:
+        linear-gradient(155deg, rgba(15, 23, 42, 0.92), rgba(9, 15, 29, 0.94));
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--holo);
+      background-size: 240% auto;
+      animation: holoFlow 7s linear infinite;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      color: #bae6fd;
+    }
+    .pill--gold {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.36);
+      color: #fde68a;
+    }
+    .pill--green {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.36);
+      color: #a7f3d0;
+    }
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(32px, 5.4vw, 58px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+    .motto-box {
+      margin: 20px 0 26px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(30, 41, 59, 0.55);
+      border-left: 3px solid var(--cyan);
+    }
+    .motto-box p {
+      margin: 0;
+      font-size: clamp(16px, 2vw, 20px);
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+    .motto-sub {
+      margin-top: 8px !important;
+      font-size: 14px !important;
+      color: #94a3b8 !important;
+    }
+
+    /* Таймер */
+    .countdown-wrap {
+      margin: 26px 0;
+      padding: 22px;
+      border-radius: 22px;
+      background: rgba(7, 12, 20, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .countdown-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .countdown-head strong { color: #e2e8f0; }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .time-cell {
+      padding: 16px 10px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      text-align: center;
+    }
+    .time-val {
+      display: block;
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      color: #fff;
+    }
+    .time-lbl {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+    .tz-strip {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      justify-content: space-between;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      border: 0;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.18s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(95deg, #10b981, #06b6d4, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 10px 30px rgba(6, 182, 212, 0.32);
+    }
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .btn-gold {
+      background: linear-gradient(95deg, #f59e0b, #fbbf24);
+      color: #111827;
+    }
+
+    /* Блок открытия в 00:00 МСК */
+    .launch-reveal {
+      display: none;
+      margin-top: 24px;
+      padding: 24px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(99, 102, 241, 0.16));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .launch-reveal.is-open { display: block; }
+    .launch-reveal h2 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 3vw, 30px);
+    }
+    .owner-quote {
+      margin: 12px 0 18px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(7, 12, 20, 0.65);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      color: #f8fafc;
+    }
+
+    /* Заголовки секций */
+    .sec-head {
+      margin-bottom: 26px;
+    }
+    .sec-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3.8vw, 38px);
+      line-height: 1.15;
+    }
+    .sec-head p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    /* Founders & Team */
+    .founders-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(20px, 3vw, 30px);
+    }
+    .slots-bar-wrap {
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(7, 12, 20, 0.68);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .slots-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 37%;
+      background: var(--holo);
+      background-size: 200% auto;
+      border-radius: 999px;
+    }
+    .perks-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 11px;
+    }
+    .perks-list li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      font-size: 14.5px;
+      color: #e2e8f0;
+    }
+    .perk-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(34, 211, 238, 0.16);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    /* Вкладки форм */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 5px;
+      border-radius: 14px;
+      background: rgba(7, 12, 20, 0.72);
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.is-active {
+      background: linear-gradient(95deg, rgba(16, 185, 129, 0.25), rgba(99, 102, 241, 0.3));
+      color: #fff;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    .form-grid {
+      display: grid;
+      gap: 13px;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    label.field {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(7, 12, 20, 0.82);
+      color: #f8fafc;
+      font: inherit;
+      font-size: 14.5px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(34, 211, 238, 0.55);
+      border-color: var(--cyan);
+    }
+    .consent-label {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .consent-label input { margin-top: 3px; flex-shrink: 0; }
+    .form-status {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .form-status.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #d1fae5;
+    }
+    .form-status.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    /* Превью именного билета 9:16 */
+    .ticket-result {
+      display: none;
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(7, 12, 20, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      text-align: center;
+    }
+    .ticket-result.is-visible { display: block; }
+    .ticket-result canvas {
+      max-width: 240px;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      margin-bottom: 12px;
+    }
+
+    /* Стена добрых пожеланий */
+    .wishes-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 22px;
+    }
+    .received-wish {
+      padding: 20px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.12), rgba(192, 132, 252, 0.12));
+      border: 1px solid rgba(192, 132, 252, 0.36);
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .received-wish blockquote {
+      margin: 0;
+      font-size: 16px;
+      color: #f8fafc;
+    }
+    .received-wish footer {
+      font-size: 13px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Модалки (Письмо себе / Политика 152-ФЗ) */
+    dialog.modal {
+      width: min(580px, calc(100vw - 24px));
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 24px;
+      border-radius: 22px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: #0b1324;
+      color: var(--text);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+    }
+    dialog.modal::backdrop { background: rgba(2, 6, 16, 0.8); backdrop-filter: blur(5px); }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 20px; }
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .medal-card {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.48);
+    }
+
+    /* Футер */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      background: rgba(5, 9, 16, 0.72);
+    }
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .qr-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .qr-box img {
+      width: 74px;
+      height: 74px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 4px;
+    }
+
+    /* Блок «О ZORIVANT за 60 секунд» */
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .about-card h3 {
+      margin: 0;
+      font-size: 16.5px;
+      color: #f8fafc;
+    }
+    .about-card p {
+      margin: 0;
+      font-size: 13.8px;
+      color: var(--muted);
+    }
+    .ref-suggest {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .ref-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #67e8f9;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    @media (max-width: 960px) {
+      .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .founders-layout, .wishes-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .countdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-row-2 { grid-template-columns: 1fr; }
+      .header-inner { padding: 10px 14px; }
+      .main-nav { width: 100%; justify-content: space-between; }
+      .main-nav a { font-size: 12px; padding: 6px 9px; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <img src="assets/logo-z-bolt.png" data-brand-logo="true" alt="Знак ZORIVANT" width="40" height="40">
+        <span class="holo-text" data-brand-name="true">ZORIVANT ⚡</span>
+      </a>
+      <nav class="main-nav" aria-label="Навигация">
+        <a href="#countdown">Открытие</a>
+        <a href="#about">О проекте</a>
+        <a href="#founders" class="nav-cta">Founders 100</a>
+        <a href="#wishes">Пожелания</a>
+        <a href="#footer">152-ФЗ и QR</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="countdown">
+      <div class="container">
+        <div class="hero-card">
+          <div class="badge-row">
+            <span class="pill pill--gold">Новогоднее открытие 01.01.2027 00:00 МСК</span>
+            <span class="pill pill--green">Работает в РФ без VPN</span>
+            <span class="pill">Принцип: Все должны быть людьми</span>
+          </div>
+
+          <h1><span class="holo-text" data-brand-name="true">ZORIVANT ⚡</span> - Твоя личность. Твои возможности. Твой мир.</h1>
+
+          <div class="motto-box">
+            <p>«Мы не знаем, кто ты и откуда ты. Но мы знаем одно: если ты выбрал нас - мы точно поможем тебе реализовать свои идеи.»</p>
+            <p class="motto-sub">Твоя живая экосистема для общения, личных целей, клубов прогресса и развития с ИИ-помощником Майлсом.</p>
+          </div>
+
+          <div class="countdown-wrap" aria-live="polite">
+            <div class="countdown-head">
+              <strong>До торжественного открытия платформы осталось:</strong>
+              <span>Старт: 01.01.2027, 00:00 МСК / 05:00 Иркутск / 08:00 Сахалин</span>
+            </div>
+            <div class="countdown-grid">
+              <div class="time-cell"><span class="time-val" id="cdDays">00</span><span class="time-lbl">Дней</span></div>
+              <div class="time-cell"><span class="time-val" id="cdHours">00</span><span class="time-lbl">Часов</span></div>
+              <div class="time-cell"><span class="time-val" id="cdMins">00</span><span class="time-lbl">Минут</span></div>
+              <div class="time-cell"><span class="time-val" id="cdSecs">00</span><span class="time-lbl">Секунд</span></div>
+            </div>
+            <div class="tz-strip">
+              <span id="localClock">Ваше местное время определяется...</span>
+              <span id="localLaunchTime">Открытие по Вашему поясу: 01.01.2027</span>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <a href="#founders" class="btn btn-primary">Забронировать место в ZORIVANT Founders</a>
+            <button type="button" class="btn btn-gold" id="btnRehearsal">Посмотреть момент открытия 00:00 МСК</button>
+            <button type="button" class="btn btn-ghost" id="btnOpenCapsule">Письмо себе в 2028 + Медаль 2027</button>
+          </div>
+
+          <div class="launch-reveal" id="launchReveal">
+            <h2><span class="holo-text">С Новым 2027 годом, ZORIVANT ⚡!</span></h2>
+            <div class="owner-quote">
+              <p style="margin:0 0 10px;"><strong>Дорогие друзья!</strong></p>
+              <p style="margin:0 0 10px;">От себя лично хочу поздравить каждого из вас с наступлением Нового года, выбором ZORIVANT и встречей отметки таймера 00:00:00! Для меня ZORIVANT - это не просто проект, а возможность создать пространство, где люди смогут общаться, развиваться, делиться идеями и находить единомышленников.</p>
+              <p style="margin:0 0 10px;">Впереди нас ждёт большая работа, новые открытия и возможности. Я хочу, чтобы этот год стал началом чего-то по-настоящему значимого для всех нас.</p>
+              <p style="margin:0 0 12px;">Желаю вам здоровья, счастья, уверенности в своих силах и исполнения самых смелых мечтаний. Не бойтесь начинать с нуля, преодолевать трудности и идти к своим целям. А ZORIVANT и команда проекта вам в этом помогут. Давайте поработаем в этом году так, чтобы каждый открыл своё письмо и мог гордиться, что его жизнь поменялась в лучшую сторону.</p>
+              <p style="margin:0 0 12px;font-weight:700;color:#fde68a;">«Всё возможно, если этого захотеть!»</p>
+              <p style="margin:0;">С Новым годом! С уважением, команда проекта и<br><span class="holo-text" data-owner-sig="true" style="font-size:18px;font-weight:800;">Сергей, основатель ZORIVANT ⚡</span></p>
+            </div>
+            <div class="actions-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-primary" id="btnCapsuleFromLaunch">Написать письмо себе в 2028 и получить медаль «Новый год 2027»</button>
+              <button type="button" class="btn btn-ghost" id="btnMoreFireworks">Запустить салют ещё раз</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" style="padding-top:18px;padding-bottom:24px;">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Что такое <span class="holo-text" data-brand-name="true">ZORIVANT ⚡</span> за 60 секунд</h2>
+          <p>Независимая российская экосистема для живых людей: без навязчивой рекламы, скрытых списаний и вечного VPN.</p>
+        </div>
+        <div class="about-grid">
+          <div class="about-card">
+            <h3>Клубы прогресса и цели</h3>
+            <p>Выбирайте свои задачи, ведите короткие недельные отчёты и двигайтесь к результату рядом с единомышленниками, без штрафов и токсичности.</p>
+          </div>
+          <div class="about-card">
+            <h3>ИИ-помощник Майлс 24/7</h3>
+            <p>Личный ассистент внутри платформы: помогает разбирать цели, даёт краткий дайджест пропущенного и подсказывает по правилам за секунды.</p>
+          </div>
+          <div class="about-card">
+            <h3>Честный ZORIVANT ID</h3>
+            <p>Один постоянный номер участника (#1001+), защита от двойников и накруток, памятные медали, реферальные награды по нику и свободная примерочная стилей.</p>
+          </div>
+          <div class="about-card">
+            <h3>Безопасность в РФ</h3>
+            <p>Серверы в России (152-ФЗ), работа без VPN, ноль агрессивных попапов и скрытых подписок, встроенный «Режим съёмки» для защиты личных данных.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="founders">
+      <div class="container">
+        <div class="sec-head">
+          <h2><span class="holo-text">ZORIVANT Founders</span> и набор в команду</h2>
+          <p>Открыта предварительная запись для первых 100 Основателей платформы и кандидатов в команду модерации, администрации и медиа (18+).</p>
+        </div>
+
+        <div class="founders-layout">
+          <div class="panel">
+            <div class="slots-bar-wrap">
+              <div class="slots-meta">
+                <span>Занято мест: <strong id="slotsUsed">37</strong> / 100</span>
+                <span style="color:#6ee7b7;">Свободно: <strong id="slotsLeft">63</strong></span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="slotsFill"></div></div>
+            </div>
+
+            <h3 style="margin:0 0 14px;font-size:19px;">Что получают первые 100 Основателей:</h3>
+            <ul class="perks-list">
+              <li><span class="perk-num">1</span><span><strong>30 дней статуса Ultimate бесплатно</strong> на старте - без привязки банковской карты и скрытых списаний.</span></li>
+              <li><span class="perk-num">2</span><span><strong>Постоянный бейдж «Участник основания ZORIVANT»</strong> с личным порядковым номером Founder #001-#100 в профиле навсегда.</span></li>
+              <li><span class="perk-num">3</span><span><strong>Ранний доступ к новым функциям</strong> (Клубы прогресса, ИИ-помощник Майлс, Режим съёмки) до общего релиза.</span></li>
+              <li><span class="perk-num">4</span><span><strong>Голос в развитии платформы</strong> - участие в закрытых опросах и тестировании обновлений.</span></li>
+              <li><span class="perk-num">5</span><span><strong>Награды за критические баги</strong> - денежные и бонусные премии по оценке команды за реальные найденные уязвимости.</span></li>
+              <li><span class="perk-num">6</span><span><strong>Именной билет Основателя 9:16</strong> для сторис и соцсетей сразу после заполнения анкеты.</span></li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab-btn is-active" id="tabFounder" role="tab" aria-selected="true">Первые 100 Основателей</button>
+              <button type="button" class="tab-btn" id="tabTeam" role="tab" aria-selected="false">Заявка в команду (18+)</button>
+            </div>
+
+            <form id="foundersForm" class="form-grid" novalidate>
+              <input type="hidden" id="appType" name="application_type" value="founder">
+              <input type="hidden" id="utmSource" name="utm_source">
+              <input type="hidden" id="utmMedium" name="utm_medium">
+              <input type="hidden" id="utmCampaign" name="utm_campaign">
+
+              <label class="field">
+                Имя и фамилия *
+                <input type="text" id="fullName" required minlength="2" maxlength="120" placeholder="Например: Алексей Соколов">
+              </label>
+
+              <div class="form-row-2">
+                <label class="field">
+                  Возраст *
+                  <input type="number" id="ageInput" required min="14" max="99" placeholder="Например: 22">
+                </label>
+                <label class="field">
+                  Город *
+                  <input type="text" id="cityInput" required minlength="2" maxlength="80" placeholder="Например: Иркутск">
+                </label>
+              </div>
+
+              <label class="field">
+                Ссылка на профиль в соцсети (VK / иная площадка) *
+                <input type="text" id="socialInput" required minlength="4" maxlength="160" placeholder="vk.com/your_id">
+              </label>
+
+              <label class="field" id="sourceField">
+                Откуда Вы узнали о ZORIVANT?
+                <select id="sourceSelect">
+                  <option value="От участника ZORIVANT (по нику)">От участника ZORIVANT (по нику)</option>
+                  <option value="От друзей / знакомых">От друзей / знакомых</option>
+                  <option value="Из ВКонтакте / VK Клипов">Из ВКонтакте / VK Клипов</option>
+                  <option value="Из Shorts / Rutube / коротких видео">Из Shorts / Rutube / коротких видео</option>
+                  <option value="Из поиска Яндекса / Google">Из поиска Яндекса / Google</option>
+                  <option value="Другое">Другое</option>
+                </select>
+              </label>
+
+              <label class="field" id="referrerField">
+                Ник участника, который Вас пригласил (взаимный бонус обоим)
+                <input type="text" id="referrerNick" maxlength="40" placeholder="Начните вводить ник, например: Arseniy_Posedko">
+                <div class="ref-suggest" id="refSuggest">
+                  <button type="button" class="ref-chip" data-nick="Sergey_Owner">Sergey_Owner</button>
+                  <button type="button" class="ref-chip" data-nick="Arseniy_Posedko">Arseniy_Posedko</button>
+                  <button type="button" class="ref-chip" data-nick="Anna_NSK">Anna_NSK</button>
+                </div>
+              </label>
+
+              <label class="field" id="teamRoleField" style="display:none;">
+                Направление в команде (строго 18+) *
+                <select id="teamRoleSelect">
+                  <option value="Модерация чата и публикаций">Модерация чата и публикаций</option>
+                  <option value="Администрация (уровень 3+)">Администрация (уровень 3+)</option>
+                  <option value="PR, короткие видео и медиа">PR, короткие видео и медиа</option>
+                  <option value="Редактор FAQ и регламентов">Редактор FAQ и регламентов</option>
+                </select>
+              </label>
+
+              <label class="field" id="teamExpField" style="display:none;">
+                Коротко о Вашем опыте (игры, сообщества, проекты)
+                <textarea id="teamExpInput" rows="3" maxlength="500" placeholder="Расскажите, где модерировали или какие задачи вели..."></textarea>
+              </label>
+
+              <label class="consent-label">
+                <input type="checkbox" id="consent152" required>
+                <span>Даю согласие на обработку указанных данных для связи по заявке ZORIVANT в соответствии с <a href="#" id="openPrivacyLink" style="color:#67e8f9;">Политикой ПДн (152-ФЗ)</a>.</span>
+              </label>
+
+              <button type="submit" class="btn btn-primary" id="submitBtn">Забронировать место и получить билет 9:16</button>
+              <div class="form-status" id="formStatus" role="status"></div>
+            </form>
+
+            <div class="ticket-result" id="ticketResult">
+              <div style="font-size:14px;font-weight:700;color:#fde68a;margin-bottom:10px;">Ваш персональный билет Основателя готов!</div>
+              <canvas id="ticketCanvas" width="1080" height="1920"></canvas>
+              <div>
+                <a id="downloadTicketBtn" class="btn btn-gold" download="ZORIVANT_Founder_Ticket_9x16.png" href="#">Скачать билет 9:16 для сторис (PNG)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="wishes">
+      <div class="container">
+        <div class="sec-head">
+          <h2>«Стена добрых пожеланий 2027»</h2>
+          <p>Новогодняя традиция ZORIVANT (26 декабря - 7 января): оставьте короткое доброе пожелание незнакомцу на 2027 год - и сразу получите тёплый ответ от другого участника.</p>
+        </div>
+
+        <div class="wishes-grid">
+          <div class="panel">
+            <form id="wishForm" class="form-grid" novalidate>
+              <div class="form-row-2">
+                <label class="field">
+                  Ваше имя
+                  <input type="text" id="wishName" required minlength="2" maxlength="50" placeholder="Как Вас подписать?">
+                </label>
+                <label class="field">
+                  Город
+                  <input type="text" id="wishCity" maxlength="50" placeholder="Иркутск">
+                </label>
+              </div>
+              <label class="field">
+                Доброе пожелание незнакомцу на 2027 год (10-280 знаков)
+                <textarea id="wishText" rows="3" required minlength="10" maxlength="280" placeholder="Пусть в 2027 году у тебя получится дело, которое ты давно откладывал..."></textarea>
+              </label>
+              <button type="submit" class="btn btn-primary">Отправить пожелание и получить ответное</button>
+              <div class="form-status" id="wishStatus" role="status"></div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div style="font-size:13px;font-weight:700;color:#c084fc;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">Тёплое пожелание для Вас:</div>
+            <div class="received-wish" id="receivedWishCard">
+              <blockquote id="receivedWishText">«Пусть 2027 год принесёт тебе спокойствие внутри, надёжных людей рядом и смелость довести свои идеи до результата. Всё возможно, если захотеть!»</blockquote>
+              <footer>
+                <span id="receivedWishAuthor">Сергей, Иркутск</span>
+                <button type="button" class="btn btn-ghost" id="btnNextWish" style="padding:7px 14px;font-size:13px;width:auto;">Ещё пожелание</button>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:8px;">
+          <img src="assets/logo-z-bolt.png" data-brand-logo="true" alt="ZORIVANT" width="34" height="34" style="width:34px;height:34px;">
+          <span class="holo-text" data-brand-name="true">ZORIVANT ⚡</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);">
+          © 2026-2027 ZORIVANT (zorivant.ru). Все данные хранятся на серверах в РФ (152-ФЗ).<br>
+          <a href="#" id="footerPrivacyLink" style="color:#67e8f9;">Политика обработки персональных данных</a> ·
+          <a href="#" id="shareSiteBtn" style="color:#67e8f9;">Скопировать ссылку на сайт</a>
+          <span id="shareToast" style="margin-left:8px;color:#6ee7b7;"></span>
+        </div>
+      </div>
+      <div class="qr-box">
+        <img src="assets/zorivant-qr.png" alt="QR-код zorivant.ru" width="74" height="74">
+        <div style="font-size:13px;color:var(--muted);">
+          <strong style="color:#f8fafc;">Открыть с телефона</strong><br>
+          https://zorivant.ru/
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модалка: Письмо себе в 2028 + Медаль Новый год 2027 -->
+  <dialog class="modal" id="capsuleModal">
+    <div class="modal-head">
+      <h3>Письмо себе в 2028 год</h3>
+      <button type="button" class="close-btn" data-close="capsuleModal" aria-label="Закрыть">&times;</button>
+    </div>
+    <p style="margin:0 0 14px;font-size:14px;color:var(--muted);">Напишите короткое послание себе на следующий год. Оно зашифруется в Капсуле времени до 01.01.2028, а в профиле сразу появится памятная медаль «Новый год 2027».</p>
+    <form id="capsuleForm" class="form-grid" novalidate>
+      <label class="field">
+        Заголовок письма
+        <input type="text" id="capsuleTitle" required maxlength="120" value="Мои главные цели на 2027 год">
+      </label>
+      <label class="field">
+        Текст письма самому себе (откроется 01.01.2028)
+        <textarea id="capsuleBody" rows="4" required minlength="15" placeholder="Привет из начала 2027! В этом году я хочу..."></textarea>
+      </label>
+      <label class="consent-label">
+        <input type="checkbox" id="medalPublic" checked>
+        <span>Показывать медаль «Новый год 2027» публично в профиле (администрации видна всегда)</span>
+      </label>
+      <button type="submit" class="btn btn-gold">Запечатать письмо и получить медаль</button>
+    </form>
+    <div class="medal-card" id="medalPreview" style="display:none;">
+      <div style="font-weight:800;font-size:16px;color:#fde68a;">Медаль получена: Новый год 2027</div>
+      <div style="font-size:13.5px;color:#e2e8f0;margin-top:6px;" id="medalMeta"></div>
+    </div>
+  </dialog>
+
+  <!-- Модалка: Политика 152-ФЗ -->
+  <dialog class="modal" id="privacyModal">
+    <div class="modal-head">
+      <h3>Политика обработки персональных данных (152-ФЗ)</h3>
+      <button type="button" class="close-btn" data-close="privacyModal" aria-label="Закрыть">&times;</button>
+    </div>
+    <div style="font-size:13.5px;color:#cbd5e1;display:grid;gap:10px;">
+      <p style="margin:0;">1. Персональные данные, указанные в анкетах ZORIVANT Founders и заявках в команду (имя, возраст, город, ссылка на соцсеть), собираются исключительно для обратной связи, выдачи раннего доступа и рассмотрения кандидатуры.</p>
+      <p style="margin:0;">2. Первичная запись, систематизация и хранение данных осуществляются на защищённых серверах, расположенных на территории Российской Федерации (ч. 5 ст. 18 Федерального закона № 152-ФЗ).</p>
+      <p style="margin:0;">3. Данные не передаются третьим лицам и не используются для рекламного спама. Вы можете отозвать согласие и удалить заявку в любой момент через обращение к администрации ZORIVANT.</p>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      // 0. Применение единого White-Label конфига (быстрая смена бренда в одном файле brand-config.js)
+      var BRAND = window.ZORIVANT_BRAND || {
+        name: "ZORIVANT",
+        displayName: "ZORIVANT ⚡",
+        domain: "zorivant.ru",
+        logoSrc: "assets/logo-z-bolt.png",
+        ownerSignature: "Сергей, основатель ZORIVANT ⚡"
+      };
+      document.querySelectorAll("[data-brand-name]").forEach(function (el) { el.textContent = BRAND.displayName; });
+      document.querySelectorAll("[data-brand-logo]").forEach(function (el) { el.src = BRAND.logoSrc; });
+      document.querySelectorAll("[data-owner-sig]").forEach(function (el) { el.textContent = BRAND.ownerSignature; });
+
+      // 1. Точное время открытия: 01.01.2027 00:00 МСК = 2026-12-31T21:00:00Z
+      var LAUNCH_UTC_MS = Date.UTC(2026, 11, 31, 21, 0, 0);
+      var launchTriggered = false;
+
+      var elDays = document.getElementById("cdDays");
+      var elHours = document.getElementById("cdHours");
+      var elMins = document.getElementById("cdMins");
+      var elSecs = document.getElementById("cdSecs");
+      var elLocalClock = document.getElementById("localClock");
+      var elLocalLaunch = document.getElementById("localLaunchTime");
+      var elReveal = document.getElementById("launchReveal");
+
+      function pad(n) { return String(n).padStart(2, "0"); }
+
+      function updateLocalMeta() {
+        var now = new Date();
+        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Локальный пояс";
+        elLocalClock.textContent = "Ваше время (" + tz + "): " + now.toLocaleTimeString("ru-RU");
+        var launchLocal = new Date(LAUNCH_UTC_MS).toLocaleString("ru-RU", {
+          day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+        elLocalLaunch.textContent = "Открытие по Вашему времени: " + launchLocal;
+      }
+
+      function tickCountdown() {
+        var diff = LAUNCH_UTC_MS - Date.now();
+        updateLocalMeta();
+        if (diff <= 0) {
+          elDays.textContent = "00";
+          elHours.textContent = "00";
+          elMins.textContent = "00";
+          elSecs.textContent = "00";
+          if (!launchTriggered) {
+            triggerMidnightLaunch();
+          }
+          return;
+        }
+        var totalSec = Math.floor(diff / 1000);
+        var d = Math.floor(totalSec / 86400);
+        var h = Math.floor((totalSec % 86400) / 3600);
+        var m = Math.floor((totalSec % 3600) / 60);
+        var s = totalSec % 60;
+        elDays.textContent = pad(d);
+        elHours.textContent = pad(h);
+        elMins.textContent = pad(m);
+        elSecs.textContent = pad(s);
+      }
+
+      // 2. Canvas: мягкий новогодний снег + голографический салют
+      var fxCanvas = document.getElementById("fxCanvas");
+      var fxCtx = fxCanvas.getContext("2d");
+      var snow = [];
+      var sparks = [];
+      var holoColors = ["#10b981", "#22d3ee", "#6366f1", "#c084fc", "#fbbf24"];
+
+      function resizeFx() {
+        fxCanvas.width = window.innerWidth;
+        fxCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeFx);
+      resizeFx();
+
+      for (var i = 0; i < 42; i++) {
+        snow.push({
+          x: Math.random() * fxCanvas.width,
+          y: Math.random() * fxCanvas.height,
+          r: 1.2 + Math.random() * 2.2,
+          vy: 0.4 + Math.random() * 0.9,
+          vx: -0.25 + Math.random() * 0.5,
+          a: 0.25 + Math.random() * 0.45
+        });
+      }
+
+      function launchFireworkBurst(cx, cy) {
+        for (var k = 0; k < 44; k++) {
+          var ang = (Math.PI * 2 * k) / 44 + (Math.random() * 0.2);
+          var spd = 2.2 + Math.random() * 4.8;
+          sparks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            color: holoColors[k % holoColors.length]
+          });
+        }
+      }
+
+      function fireSalute() {
+        var w = fxCanvas.width;
+        var h = fxCanvas.height;
+        launchFireworkBurst(w * 0.25, h * 0.3);
+        setTimeout(function () { launchFireworkBurst(w * 0.75, h * 0.28); }, 280);
+        setTimeout(function () { launchFireworkBurst(w * 0.5, h * 0.22); }, 560);
+      }
+
+      function triggerMidnightLaunch() {
+        launchTriggered = true;
+        elReveal.classList.add("is-open");
+        fireSalute();
+      }
+
+      function animateFx() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        for (var i = 0; i < snow.length; i++) {
+          var p = snow[i];
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y > fxCanvas.height) { p.y = -4; p.x = Math.random() * fxCanvas.width; }
+          if (p.x > fxCanvas.width) p.x = 0;
+          if (p.x < 0) p.x = fxCanvas.width;
+          fxCtx.fillStyle = "rgba(226, 232, 240, " + p.a + ")";
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        for (var j = sparks.length - 1; j >= 0; j--) {
+          var s = sparks[j];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.05;
+          s.life -= 0.016;
+          if (s.life <= 0) { sparks.splice(j, 1); continue; }
+          fxCtx.globalAlpha = s.life;
+          fxCtx.fillStyle = s.color;
+          fxCtx.beginPath();
+          fxCtx.arc(s.x, s.y, 2.6, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.globalAlpha = 1;
+        }
+        requestAnimationFrame(animateFx);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        requestAnimationFrame(animateFx);
+      }
+
+      document.getElementById("btnRehearsal").addEventListener("click", function () {
+        triggerMidnightLaunch();
+        elReveal.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      document.getElementById("btnMoreFireworks").addEventListener("click", fireSalute);
+
+      tickCountdown();
+      setInterval(tickCountdown, 1000);
+
+      // 3. Автозахват UTM-меток из URL
+      var params = new URLSearchParams(window.location.search);
+      document.getElementById("utmSource").value = params.get("utm_source") || "direct";
+      document.getElementById("utmMedium").value = params.get("utm_medium") || "organic";
+      document.getElementById("utmCampaign").value = params.get("utm_campaign") || "ny_2027_launch";
+
+      // 4. Переключение вкладок Founders / Команда
+      var tabFounder = document.getElementById("tabFounder");
+      var tabTeam = document.getElementById("tabTeam");
+      var appType = document.getElementById("appType");
+      var sourceField = document.getElementById("sourceField");
+      var sourceSelect = document.getElementById("sourceSelect");
+      var referrerField = document.getElementById("referrerField");
+      var referrerNick = document.getElementById("referrerNick");
+      var teamRoleField = document.getElementById("teamRoleField");
+      var teamExpField = document.getElementById("teamExpField");
+      var ageInput = document.getElementById("ageInput");
+      var submitBtn = document.getElementById("submitBtn");
+
+      function syncReferrerVisibility() {
+        var showRef = appType.value === "founder" && sourceSelect.value.indexOf("по нику") !== -1;
+        referrerField.style.display = showRef ? "grid" : "none";
+      }
+      sourceSelect.addEventListener("change", syncReferrerVisibility);
+      document.querySelectorAll(".ref-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          referrerNick.value = chip.getAttribute("data-nick") || "";
+        });
+      });
+
+      function setTab(mode) {
+        var isTeam = mode === "team";
+        appType.value = mode;
+        tabFounder.classList.toggle("is-active", !isTeam);
+        tabTeam.classList.toggle("is-active", isTeam);
+        tabFounder.setAttribute("aria-selected", String(!isTeam));
+        tabTeam.setAttribute("aria-selected", String(isTeam));
+        sourceField.style.display = isTeam ? "none" : "grid";
+        teamRoleField.style.display = isTeam ? "grid" : "none";
+        teamExpField.style.display = isTeam ? "grid" : "none";
+        ageInput.min = isTeam ? "18" : "14";
+        submitBtn.textContent = isTeam ? "Отправить заявку в команду ZORIVANT" : "Забронировать место и получить билет 9:16";
+        syncReferrerVisibility();
+      }
+      syncReferrerVisibility();
+      tabFounder.addEventListener("click", function () { setTab("founder"); });
+      tabTeam.addEventListener("click", function () { setTab("team"); });
+
+      // 5. Генерация именного билета Основателя 9:16 (1080x1920 PNG)
+      function drawFounderTicket(name, city, ticketNum) {
+        var canvas = document.getElementById("ticketCanvas");
+        var ctx = canvas.getContext("2d");
+        var W = 1080, H = 1920;
+
+        var bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#050914");
+        bg.addColorStop(0.5, "#0d1730");
+        bg.addColorStop(1, "#07141f");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Мягкие голографические пятна
+        var g1 = ctx.createRadialGradient(220, 320, 40, 220, 320, 480);
+        g1.addColorStop(0, "rgba(16,185,129,0.32)");
+        g1.addColorStop(1, "rgba(16,185,129,0)");
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        var g2 = ctx.createRadialGradient(860, 1460, 40, 860, 1460, 520);
+        g2.addColorStop(0, "rgba(192,132,252,0.3)");
+        g2.addColorStop(1, "rgba(192,132,252,0)");
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Внешняя голографическая рамка билета
+        var rim = ctx.createLinearGradient(70, 90, W - 70, H - 90);
+        rim.addColorStop(0, "#10b981");
+        rim.addColorStop(0.28, "#22d3ee");
+        rim.addColorStop(0.55, "#6366f1");
+        rim.addColorStop(0.8, "#c084fc");
+        rim.addColorStop(1, "#fbbf24");
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.roundRect(72, 110, W - 144, H - 220, 54);
+        ctx.stroke();
+
+        // Шапка билета
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "700 34px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ОФИЦИАЛЬНЫЙ БИЛЕТ ОСНОВАТЕЛЯ", W / 2, 235);
+
+        ctx.fillStyle = rim;
+        ctx.font = "900 102px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(BRAND.displayName, W / 2, 365);
+
+        // Номер в сотне
+        ctx.fillStyle = "rgba(251, 191, 36, 0.16)";
+        ctx.beginPath();
+        ctx.roundRect(210, 440, W - 420, 110, 55);
+        ctx.fill();
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "800 50px ui-monospace, Menlo, monospace";
+        ctx.fillText("FOUNDER #" + String(ticketNum).padStart(3, "0") + " / 100", W / 2, 513);
+
+        // Имя и город
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 32px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("УЧАСТНИК ОСНОВАНИЯ", W / 2, 700);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 64px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(name.slice(0, 24), W / 2, 790);
+
+        ctx.fillStyle = "#67e8f9";
+        ctx.font = "600 40px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(city.slice(0, 28), W / 2, 865);
+
+        // Разделительная перфорация
+        ctx.strokeStyle = "rgba(148,163,184,0.35)";
+        ctx.setLineDash([14, 14]);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(120, 990);
+        ctx.lineTo(W - 120, 990);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Привилегии и дата открытия
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 42px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("ОТКРЫТИЕ: 01.01.2027 00:00 МСК", W / 2, 1110);
+
+        ctx.fillStyle = "#a7f3d0";
+        ctx.font = "600 34px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("Ultimate 30 дней бесплатно + вечный бейдж Founder", W / 2, 1190);
+        ctx.fillText("Принцип платформы: Все должны быть людьми", W / 2, 1255);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "700 46px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("zorivant.ru", W / 2, 1690);
+
+        var qrImg = new Image();
+        qrImg.onload = function () {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.roundRect(W / 2 - 140, 1340, 280, 280, 24);
+          ctx.fill();
+          ctx.drawImage(qrImg, W / 2 - 124, 1356, 248, 248);
+          document.getElementById("downloadTicketBtn").href = canvas.toDataURL("image/png");
+        };
+        qrImg.src = "assets/zorivant-qr.png";
+        document.getElementById("downloadTicketBtn").href = canvas.toDataURL("image/png");
+      }
+
+      // 6. Обработка формы заявок
+      var slotsUsed = 37;
+      document.getElementById("foundersForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var status = document.getElementById("formStatus");
+        var name = document.getElementById("fullName").value.trim();
+        var age = parseInt(document.getElementById("ageInput").value, 10);
+        var city = document.getElementById("cityInput").value.trim();
+        var social = document.getElementById("socialInput").value.trim();
+        var consent = document.getElementById("consent152").checked;
+        var mode = appType.value;
+
+        status.className = "form-status";
+        if (name.length < 2 || !city || social.length < 4) {
+          status.className = "form-status err";
+          status.textContent = "Заполните, пожалуйста, имя, город и ссылку на соцсеть.";
+          return;
+        }
+        if (isNaN(age) || age < (mode === "team" ? 18 : 14)) {
+          status.className = "form-status err";
+          status.textContent = mode === "team"
+            ? "Для заявки в команду ZORIVANT требуется возраст от 18 лет."
+            : "Укажите корректный возраст (от 14 лет).";
+          return;
+        }
+        if (!consent) {
+          status.className = "form-status err";
+          status.textContent = "Подтвердите согласие на обработку персональных данных (152-ФЗ).";
+          return;
+        }
+
+        if (mode === "founder") {
+          slotsUsed = Math.min(100, slotsUsed + 1);
+          document.getElementById("slotsUsed").textContent = String(slotsUsed);
+          document.getElementById("slotsLeft").textContent = String(100 - slotsUsed);
+          document.getElementById("slotsFill").style.width = slotsUsed + "%";
+          status.className = "form-status ok";
+          var refNote = referrerNick.value.trim()
+            ? " Привязан реферал: " + referrerNick.value.trim() + " (взаимный бонус начислен обоим)."
+            : "";
+          status.textContent = "Заявка принята! За Вами зарезервирован номер FOUNDER #" + String(slotsUsed).padStart(3, "0") + " / 100." + refNote + " Сохраните именной билет ниже.";
+          drawFounderTicket(name, city, slotsUsed);
+          document.getElementById("ticketResult").classList.add("is-visible");
+        } else {
+          status.className = "form-status ok";
+          status.textContent = "Заявка в команду ZORIVANT (" + document.getElementById("teamRoleSelect").value + ") принята! Мы свяжемся с Вами по указанной соцсети.";
+          document.getElementById("ticketResult").classList.remove("is-visible");
+        }
+      });
+
+      // 7. Стена добрых пожеланий 2027
+      var wishesPool = [
+        { text: "Пусть 2027 год принесёт тебе спокойствие внутри, надёжных людей рядом и смелость довести свои идеи до результата. Всё возможно, если захотеть!", author: "Сергей, Иркутск" },
+        { text: "Желаю, чтобы в новом году каждый твой день начинался с интереса к жизни, а рядом всегда были те, кто поддержит без зависти и фальши.", author: "Арсений, Иркутск" },
+        { text: "Пусть в 2027-м наконец сбудется цель, которую ты долго откладывал. Сил, здоровья и настоящих друзей!", author: "Анна, Новосибирск" },
+        { text: "Береги себя и своих близких. Пусть этот год станет точкой роста и поводом гордиться собой через 12 месяцев.", author: "Дмитрий, Южно-Сахалинск" }
+      ];
+      var wishIdx = 0;
+
+      function showWish(item) {
+        document.getElementById("receivedWishText").textContent = "«" + item.text + "»";
+        document.getElementById("receivedWishAuthor").textContent = item.author;
+      }
+
+      document.getElementById("btnNextWish").addEventListener("click", function () {
+        wishIdx = (wishIdx + 1) % wishesPool.length;
+        showWish(wishesPool[wishIdx]);
+      });
+
+      document.getElementById("wishForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var st = document.getElementById("wishStatus");
+        var nm = document.getElementById("wishName").value.trim();
+        var ct = document.getElementById("wishCity").value.trim() || "Россия";
+        var tx = document.getElementById("wishText").value.trim();
+        if (nm.length < 2 || tx.length < 10) {
+          st.className = "form-status err";
+          st.textContent = "Напишите имя и тёплое пожелание (минимум 10 символов).";
+          return;
+        }
+        st.className = "form-status ok";
+        st.textContent = "Спасибо! Ваше пожелание отправлено на быструю проверку и скоро порадует другого участника. А справа - тёплое пожелание для Вас!";
+        wishIdx = (wishIdx + 1) % wishesPool.length;
+        showWish(wishesPool[wishIdx]);
+        wishesPool.push({ text: tx, author: nm + ", " + ct });
+        document.getElementById("wishText").value = "";
+      });
+
+      // 8. Модалки: Письмо себе / Политика 152-ФЗ / Поделиться
+      var capsuleModal = document.getElementById("capsuleModal");
+      var privacyModal = document.getElementById("privacyModal");
+
+      document.getElementById("btnOpenCapsule").addEventListener("click", function () { capsuleModal.showModal(); });
+      document.getElementById("btnCapsuleFromLaunch").addEventListener("click", function () { capsuleModal.showModal(); });
+      document.getElementById("openPrivacyLink").addEventListener("click", function (e) { e.preventDefault(); privacyModal.showModal(); });
+      document.getElementById("footerPrivacyLink").addEventListener("click", function (e) { e.preventDefault(); privacyModal.showModal(); });
+
+      document.querySelectorAll("[data-close]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.getElementById(btn.getAttribute("data-close")).close();
+        });
+      });
+
+      document.getElementById("capsuleForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var body = document.getElementById("capsuleBody").value.trim();
+        if (body.length < 15) return;
+        var isPub = document.getElementById("medalPublic").checked;
+        var nowStr = new Date().toLocaleString("ru-RU");
+        document.getElementById("medalMeta").innerHTML =
+          "За что выдана: Новогоднее письмо себе в 2028 год<br>" +
+          "Дата и время: " + nowStr + "<br>" +
+          "Кем выдана: Система ZORIVANT<br>" +
+          "Видимость: " + (isPub ? "Публично в профиле" : "Скрыто для участников (администрация видит всегда)");
+        document.getElementById("medalPreview").style.display = "block";
+        fireSalute();
+      });
+
+      document.getElementById("shareSiteBtn").addEventListener("click", function (e) {
+        e.preventDefault();
+        var toast = document.getElementById("shareToast");
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText("https://zorivant.ru/").then(function () {
+            toast.textContent = "Ссылка скопирована!";
+            setTimeout(function () { toast.textContent = ""; }, 2500);
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

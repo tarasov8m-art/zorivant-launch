@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /staff-chat/
+Disallow: /moderation-log/
+
+Sitemap: https://zorivant.ru/sitemap.xml
+Host: https://zorivant.ru
