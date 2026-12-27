@@ -5,6 +5,7 @@ Disallow: /admin/
 Disallow: /staff-chat/
 Disallow: /moderation-log/
 Disallow: /demo/
+Disallow: /owner/
 
 Sitemap: https://zorivant.ru/sitemap.xml
 Host: https://zorivant.ru
