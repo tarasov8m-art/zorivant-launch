@@ -1191,7 +1191,7 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand">
+      <a href="#top" class="brand" id="brandLogoTrigger">
         <img src="assets/logo-z-bolt.png" data-brand-logo="true" alt="ZORIVANT" width="30" height="30">
         <span data-brand-name="true">ZORIVANT</span>
         <span class="brand-year">2027</span>
@@ -2265,6 +2265,24 @@
           toast.textContent = url;
         }
       });
+      // Секретный вход для Владельца: 5 быстрых нажатий по логотипу Z в шапке
+      (function () {
+        var logoEl = document.getElementById("brandLogoTrigger");
+        if (!logoEl) return;
+        var taps = 0;
+        var tapTimer = null;
+        logoEl.addEventListener("click", function (e) {
+          taps += 1;
+          clearTimeout(tapTimer);
+          if (taps >= 5) {
+            e.preventDefault();
+            taps = 0;
+            window.location.href = "/owner/";
+            return;
+          }
+          tapTimer = setTimeout(function () { taps = 0; }, 2500);
+        });
+      })();
     })();
   </script>
 </body>
