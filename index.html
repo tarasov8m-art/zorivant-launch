@@ -1405,10 +1405,17 @@
                 </label>
               </div>
 
-              <label class="field">
-                Профиль в соцсети (VK / иная площадка) *
-                <input type="text" id="socialInput" required minlength="4" maxlength="160" placeholder="vk.com/your_id">
-              </label>
+              <div class="form-row-2">
+                <label class="field">
+                  Профиль в соцсети (VK / иная площадка) *
+                  <input type="text" id="socialInput" required minlength="4" maxlength="160" placeholder="vk.com/your_id">
+                </label>
+                <label class="field">
+                  Email для подтверждения (по желанию)
+                  <input type="email" id="emailInput" maxlength="120" placeholder="name@mail.ru">
+                </label>
+              </div>
+              <input type="text" id="websiteHp" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true">
 
               <label class="field" id="sourceField">
                 Откуда Вы узнали о ZORIVANT?
@@ -1464,7 +1471,16 @@
                 <a id="downloadTicketBtn" class="btn btn-ghost btn-sm" download="ZORIVANT_Founder_Ticket_9x16.png" href="#">Скачать PNG 9:16</a>
                 <button type="button" class="btn btn-ghost btn-sm" id="btnNewTicket">Оформить другой билет</button>
               </div>
-              <div id="vkAppHint" style="margin-top:10px;font-size:13px;color:var(--text-2);">Нажмите «Отправить заявку в ВК ZORIVANT»: текст заявки скопируется сам, останется вставить его в диалог сообщества и прикрепить скачанный билет.</div>
+              <div id="vkAppHint" style="margin-top:10px;font-size:13px;color:var(--text-2);">Нажмите «Отправить заявку в ВК ZORIVANT»: текст заявки с Вашим кодом скопируется сам, останется вставить его в диалог сообщества.</div>
+            </div>
+
+            <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
+              <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;">Проверка статуса заявки в базе РФ</div>
+              <form id="statusCheckForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="text" id="statusQuery" placeholder="Код ZRV-..., профиль VK или email" style="flex:1;min-width:190px;padding:10px 13px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-elevated);color:var(--text);font:inherit;font-size:14px;">
+                <button type="submit" class="btn btn-ghost btn-sm" id="statusCheckBtn">Проверить статус</button>
+              </form>
+              <div class="form-status" id="statusCheckOut" role="status" style="margin-top:10px;"></div>
             </div>
           </div>
         </div>
@@ -1856,7 +1872,10 @@
 
           ctx.fillStyle = "#16e06e";
           ctx.font = "700 44px 'JetBrains Mono', ui-monospace, monospace";
-          ctx.fillText("FOUNDER #" + String(ticketNum).padStart(3, "0") + " / 100", W / 2, 614);
+          var numText = typeof ticketNum === "string"
+            ? ticketNum
+            : ("FOUNDER #" + String(ticketNum).padStart(3, "0") + " / 100");
+          ctx.fillText(numText, W / 2, 614);
 
           // Участник
           ctx.fillStyle = "#6e7d74";
@@ -1919,34 +1938,58 @@
         renderBase(null, null);
       }
 
-      // 7. Обработка формы Founders с сохранением состояния в localStorage
+      // 7. Живая серверная база заявок Founders (https://api.zorivant.ru) + резервный локальный режим
+      var API_BASE = "https://api.zorivant.ru";
       var slotsUsed = storeGet("zorivant_slots_used_v2", 1);
-      function renderSlots() {
+      function renderSlots(val) {
+        if (typeof val === "number" && !isNaN(val)) {
+          slotsUsed = Math.max(1, Math.min(100, val));
+        }
         document.getElementById("slotsUsed").textContent = String(slotsUsed);
         document.getElementById("slotsLeft").textContent = String(Math.max(0, 100 - slotsUsed));
         document.getElementById("slotsFill").style.width = Math.max(2, Math.min(100, slotsUsed)) + "%";
       }
       renderSlots();
 
+      async function syncLiveStats() {
+        try {
+          var r = await fetch(API_BASE + "/api/stats", { cache: "no-store" });
+          if (!r.ok) return;
+          var d = await r.json();
+          if (d && d.ok && typeof d.approved_count === "number") {
+            storeSet("zorivant_slots_used_v2", d.approved_count);
+            renderSlots(d.approved_count);
+          }
+        } catch (e) {}
+      }
+      syncLiveStats();
+
       var lastTicketData = null;
       function buildVkApplicationText(t) {
         if (!t) return "Заявка FOUNDER ZORIVANT: хочу в первую сотню Основателей!";
-        var num = String(t.num).padStart(3, "0");
+        var head = t.founder_num
+          ? ("Заявка FOUNDER #" + String(t.founder_num).padStart(3, "0") + " / 100 (ID #" + (t.user_id || "") + ", zorivant.ru)")
+          : ("Заявка в Основатели ZORIVANT (код " + (t.claim_code || "предзапись") + ", zorivant.ru)");
         var lines = [
-          "Заявка FOUNDER #" + num + " / 100 (zorivant.ru)",
+          head,
           "Имя: " + (t.name || ""),
           "Город: " + (t.city || "Россия")
         ];
         if (t.social) lines.push("Профиль: " + t.social);
+        if (t.email) lines.push("Email: " + t.email);
         if (t.ref) lines.push("От участника: " + t.ref);
-        lines.push("Прошу принять меня в первую сотню Основателей ZORIVANT!");
+        lines.push("Прошу подтвердить мою заявку в первую сотню Основателей ZORIVANT!");
         return lines.join("\n");
       }
 
-      var savedTicket = storeGet("zorivant_last_ticket_v2", null);
-      if (savedTicket && savedTicket.name && savedTicket.num) {
+      var savedTicket = storeGet("zorivant_last_ticket_v3", null);
+      if (savedTicket && savedTicket.name) {
         lastTicketData = savedTicket;
-        drawFounderTicket(savedTicket.name, savedTicket.city || "Россия", savedTicket.num);
+        if (savedTicket.claim_code) {
+          document.getElementById("statusQuery").value = savedTicket.claim_code;
+        }
+        var initBadge = savedTicket.founder_num ? savedTicket.founder_num : ("ЗАЯВКА " + (savedTicket.claim_code || "НА ПРОВЕРКЕ"));
+        drawFounderTicket(savedTicket.name, savedTicket.city || "Россия", initBadge);
         document.getElementById("ticketResult").classList.add("is-visible");
       }
 
@@ -1966,13 +2009,15 @@
         document.getElementById("fullName").focus();
       });
 
-      document.getElementById("foundersForm").addEventListener("submit", function (e) {
+      document.getElementById("foundersForm").addEventListener("submit", async function (e) {
         e.preventDefault();
         var status = document.getElementById("formStatus");
         var name = document.getElementById("fullName").value.trim();
         var age = parseInt(document.getElementById("ageInput").value, 10);
         var city = document.getElementById("cityInput").value.trim();
         var social = document.getElementById("socialInput").value.trim();
+        var email = document.getElementById("emailInput").value.trim();
+        var hp = document.getElementById("websiteHp").value.trim();
         var consent = document.getElementById("consent152").checked;
         var mode = appType.value;
 
@@ -1995,24 +2040,125 @@
           return;
         }
 
-        if (mode === "founder") {
-          slotsUsed = Math.min(100, slotsUsed + 1);
-          lastTicketData = { name: name, city: city, social: social, num: slotsUsed, ref: referrerNick.value.trim() };
-          storeSet("zorivant_slots_used_v2", slotsUsed);
-          storeSet("zorivant_last_ticket_v2", lastTicketData);
-          renderSlots();
+        var prevBtnTxt = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Сохраняем в базу РФ...";
+
+        try {
+          var resp = await fetch(API_BASE + "/api/apply", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              app_type: mode,
+              name: name,
+              age: age,
+              city: city,
+              social: social,
+              email: email,
+              source: sourceSelect.value,
+              referrer: referrerNick.value.trim(),
+              team_role: document.getElementById("teamRoleSelect").value,
+              team_exp: document.getElementById("teamExpInput").value.trim(),
+              consent152: consent,
+              website_hp: hp
+            })
+          });
+          var data = await resp.json();
+          if (!resp.ok || !data.ok) {
+            status.className = "form-status err";
+            status.textContent = (data && data.error) ? data.error : "Не удалось отправить заявку. Попробуйте ещё раз.";
+            return;
+          }
+          if (data.stats && typeof data.stats.approved_count === "number") {
+            storeSet("zorivant_slots_used_v2", data.stats.approved_count);
+            renderSlots(data.stats.approved_count);
+          }
+          var app = data.application || {};
+          lastTicketData = {
+            name: app.name || name,
+            city: app.city || city,
+            social: social,
+            email: email,
+            ref: referrerNick.value.trim(),
+            claim_code: app.claim_code || "",
+            founder_num: app.founder_num || null,
+            user_id: app.user_id || null,
+            status: app.status || "pending"
+          };
+          storeSet("zorivant_last_ticket_v3", lastTicketData);
+          if (app.claim_code) {
+            document.getElementById("statusQuery").value = app.claim_code;
+          }
           status.className = "form-status ok";
-          var refNote = referrerNick.value.trim()
-            ? " Привязан реферал: " + referrerNick.value.trim() + " (взаимный бонус учтён)."
-            : "";
-          status.textContent = "Заявка принята! Зарезервирован номер FOUNDER #" + String(slotsUsed).padStart(3, "0") + " / 100." + refNote + " Ниже можно скачать билет и в один клик отправить заявку в ВК ZORIVANT.";
-          drawFounderTicket(name, city, slotsUsed);
-          document.getElementById("ticketResult").classList.add("is-visible");
-        } else {
-          storeSet("zorivant_team_app", { name: name, age: age, city: city, role: document.getElementById("teamRoleSelect").value });
-          status.className = "form-status ok";
-          status.innerHTML = 'Заявка в команду ZORIVANT (' + document.getElementById("teamRoleSelect").value + ') сформирована! Напишите нам напрямую в <a href="https://vk.me/zorivant" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">сообщество ВК ZORIVANT</a>, чтобы ускорить рассмотрение.';
-          document.getElementById("ticketResult").classList.remove("is-visible");
+          if (app.status === "approved" && app.founder_num) {
+            status.textContent = "Заявка уже одобрена! Ваш номер FOUNDER #" + String(app.founder_num).padStart(3, "0") + " / 100 (ID #" + app.user_id + ") закреплён в резерве на открытие.";
+            drawFounderTicket(lastTicketData.name, lastTicketData.city, app.founder_num);
+            document.getElementById("ticketResult").classList.add("is-visible");
+          } else if (mode === "founder") {
+            status.textContent = "Заявка " + (app.claim_code || "") + " сохранена в базе РФ и отправлена на одобрение Основателю! Сохраните свой код, по нему ниже можно проверить одобрение и забрать номер FOUNDER.";
+            drawFounderTicket(lastTicketData.name, lastTicketData.city, "ЗАЯВКА " + (app.claim_code || "НА ПРОВЕРКЕ"));
+            document.getElementById("ticketResult").classList.add("is-visible");
+          } else {
+            status.textContent = "Заявка в команду " + (app.claim_code || "") + " сохранена в базе РФ и передана Основателю. Статус можно проверить по коду ниже.";
+            document.getElementById("ticketResult").classList.remove("is-visible");
+          }
+        } catch (err) {
+          // Резервный режим, пока DNS api.zorivant.ru обновляется
+          if (mode === "founder") {
+            lastTicketData = { name: name, city: city, social: social, email: email, ref: referrerNick.value.trim(), claim_code: "VK-PRE" };
+            storeSet("zorivant_last_ticket_v3", lastTicketData);
+            status.className = "form-status ok";
+            status.textContent = "Предзаявка сформирована! Нажмите кнопку ниже, чтобы отправить её в ВК ZORIVANT (база api.zorivant.ru подключается).";
+            drawFounderTicket(name, city, "ПРЕДЗАЯВКА 2027");
+            document.getElementById("ticketResult").classList.add("is-visible");
+          } else {
+            status.className = "form-status ok";
+            status.innerHTML = 'Заявка в команду сформирована! Напишите нам напрямую в <a href="https://vk.me/zorivant" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">сообщество ВК ZORIVANT</a>.';
+          }
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = prevBtnTxt;
+        }
+      });
+
+      document.getElementById("statusCheckForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var out = document.getElementById("statusCheckOut");
+        var q = document.getElementById("statusQuery").value.trim();
+        out.className = "form-status";
+        if (q.length < 3) {
+          out.className = "form-status err";
+          out.textContent = "Введите код заявки (ZRV-...), профиль VK или email.";
+          return;
+        }
+        out.textContent = "Проверяем статус в базе РФ...";
+        try {
+          var r = await fetch(API_BASE + "/api/status?q=" + encodeURIComponent(q), { cache: "no-store" });
+          var d = await r.json();
+          if (!r.ok || !d.ok) {
+            out.className = "form-status err";
+            out.textContent = (d && d.error) ? d.error : "Заявка не найдена.";
+            return;
+          }
+          out.className = d.status === "rejected" ? "form-status err" : "form-status ok";
+          out.textContent = (d.name ? (d.name + ": ") : "") + (d.status_label || "");
+          if (d.status === "approved" && d.founder_num && !d.is_system) {
+            lastTicketData = {
+              name: d.name,
+              city: d.city || "Россия",
+              claim_code: d.claim_code,
+              founder_num: d.founder_num,
+              user_id: d.user_id,
+              status: "approved"
+            };
+            storeSet("zorivant_last_ticket_v3", lastTicketData);
+            drawFounderTicket(d.name, d.city || "Россия", d.founder_num);
+            document.getElementById("ticketResult").classList.add("is-visible");
+            syncLiveStats();
+          }
+        } catch (err) {
+          out.className = "form-status err";
+          out.textContent = "Сервер проверки api.zorivant.ru ещё подключается, попробуйте через пару минут.";
         }
       });
 
