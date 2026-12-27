@@ -1360,8 +1360,8 @@
           <div class="panel">
             <div class="slots-box">
               <div class="slots-meta">
-                <span>Занято мест: <strong id="slotsUsed">37</strong> / 100</span>
-                <span class="slots-free">Свободно: <strong id="slotsLeft">63</strong></span>
+                <span style="white-space:nowrap;">Занято мест: <strong id="slotsUsed">1</strong> / 100</span>
+                <span class="slots-free" style="white-space:nowrap;">Свободно: <strong id="slotsLeft">99</strong></span>
               </div>
               <div class="progress-track"><div class="progress-fill" id="slotsFill"></div></div>
             </div>
@@ -1920,11 +1920,11 @@
       }
 
       // 7. Обработка формы Founders с сохранением состояния в localStorage
-      var slotsUsed = storeGet("zorivant_slots_used", 37);
+      var slotsUsed = storeGet("zorivant_slots_used_v2", 1);
       function renderSlots() {
         document.getElementById("slotsUsed").textContent = String(slotsUsed);
         document.getElementById("slotsLeft").textContent = String(Math.max(0, 100 - slotsUsed));
-        document.getElementById("slotsFill").style.width = Math.min(100, slotsUsed) + "%";
+        document.getElementById("slotsFill").style.width = Math.max(2, Math.min(100, slotsUsed)) + "%";
       }
       renderSlots();
 
@@ -1943,7 +1943,7 @@
         return lines.join("\n");
       }
 
-      var savedTicket = storeGet("zorivant_last_ticket", null);
+      var savedTicket = storeGet("zorivant_last_ticket_v2", null);
       if (savedTicket && savedTicket.name && savedTicket.num) {
         lastTicketData = savedTicket;
         drawFounderTicket(savedTicket.name, savedTicket.city || "Россия", savedTicket.num);
@@ -1998,8 +1998,8 @@
         if (mode === "founder") {
           slotsUsed = Math.min(100, slotsUsed + 1);
           lastTicketData = { name: name, city: city, social: social, num: slotsUsed, ref: referrerNick.value.trim() };
-          storeSet("zorivant_slots_used", slotsUsed);
-          storeSet("zorivant_last_ticket", lastTicketData);
+          storeSet("zorivant_slots_used_v2", slotsUsed);
+          storeSet("zorivant_last_ticket_v2", lastTicketData);
           renderSlots();
           status.className = "form-status ok";
           var refNote = referrerNick.value.trim()
