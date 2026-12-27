@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050706">
+  <link rel="icon" href="../assets/logo-z-bolt.png">
+  <title>ZORIVANT - Панель Основателя (Приём заявок)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050706;
+      --bg-el: #0a0e0c;
+      --surface: #0e1311;
+      --surface-2: #141c18;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f6f4;
+      --text-2: #a5b2aa;
+      --muted: #6e7d74;
+      --accent: #16e06e;
+      --accent-soft: rgba(22, 224, 110, 0.11);
+      --accent-border: rgba(22, 224, 110, 0.36);
+      --gold: #f5c451;
+      --danger: #f87171;
+      --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(ellipse 70% 35% at 50% -10%, rgba(22, 224, 110, 0.10), transparent 70%),
+        linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 56px 56px, 56px 56px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 58px;
+      background: rgba(5, 7, 6, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-in {
+      max-width: 980px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+    .brand img { width: 26px; height: 26px; object-fit: contain; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 196, 81, 0.12);
+      border: 1px solid rgba(245, 196, 81, 0.34);
+      color: #fde68a;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .login-box {
+      max-width: 420px;
+      margin: 48px auto;
+      display: grid;
+      gap: 14px;
+    }
+    h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { margin: 0; font-size: 17px; font-weight: 700; }
+    .muted { color: var(--text-2); margin: 0; font-size: 13.5px; }
+    .mono { font-family: var(--font-mono); }
+    .input {
+      width: 100%;
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-el);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent-border); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.26); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #03150b;
+      font-weight: 700;
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.42);
+      color: #fecaca;
+    }
+    .btn-sm { height: 34px; padding: 0 12px; font-size: 12.5px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .stat-v { font-family: var(--font-mono); font-size: 20px; font-weight: 700; }
+    .stat-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-el);
+      color: var(--text-2);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .app-list { display: grid; gap: 12px; }
+    .app-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .app-item.is-pending { border-color: rgba(245, 196, 81, 0.35); }
+    .app-item.is-approved { border-color: rgba(22, 224, 110, 0.32); }
+    .app-item.is-system { border-color: rgba(56, 189, 248, 0.32); background: rgba(14, 19, 17, 0.72); }
+
+    .app-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .app-name { font-size: 16px; font-weight: 700; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .p-pending { background: rgba(245,196,81,0.14); color: #fde68a; border: 1px solid rgba(245,196,81,0.35); }
+    .p-approved { background: var(--accent-soft); color: #86efac; border: 1px solid var(--accent-border); }
+    .p-rejected { background: rgba(248,113,113,0.12); color: #fecaca; border: 1px solid rgba(248,113,113,0.36); }
+    .p-system { background: rgba(56,189,248,0.12); color: #bae6fd; border: 1px solid rgba(56,189,248,0.34); }
+
+    .meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .meta-grid a { color: var(--accent); text-decoration: none; }
+    .meta-grid a:hover { text-decoration: underline; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+    .err-msg { color: var(--danger); font-size: 13px; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(14px);
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+    }
+    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 720px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="../">
+        <img src="../assets/logo-z-bolt.png" alt="ZORIVANT">
+        <span>ZORIVANT</span>
+        <span class="tag">Владелец</span>
+      </a>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-sm" id="btnRefresh" style="display:none;">Обновить</button>
+        <button type="button" class="btn btn-sm" id="btnLogout" style="display:none;">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card login-box" id="loginView">
+      <div>
+        <h1>Панель одобрения заявок</h1>
+        <p class="muted" style="margin-top:6px;">Закрытый контур Основателя ZORIVANT. Введите личный пароль, чтобы просматривать и одобрять заявки в первую сотню.</p>
+      </div>
+      <form id="loginForm" style="display:grid;gap:12px;">
+        <input type="password" class="input mono" id="pinInput" placeholder="Пароль Владельца" required autocomplete="current-password">
+        <button type="submit" class="btn btn-accent">Войти в панель</button>
+        <div class="err-msg" id="loginErr"></div>
+      </form>
+    </section>
+
+    <section id="panelView" style="display:none;">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-v" id="stApproved" style="color:var(--accent);">1 / 100</div>
+          <div class="stat-l">Одобрено Основателей</div>
+        </div>
+        <div class="stat">
+          <div class="stat-v" id="stPending" style="color:var(--gold);">0</div>
+          <div class="stat-l">Ждут решения</div>
+        </div>
+        <div class="stat">
+          <div class="stat-v" id="stLeft">99</div>
+          <div class="stat-l">Свободных мест</div>
+        </div>
+        <div class="stat">
+          <div class="stat-v" id="stSys" style="color:#7dd3fc;">1</div>
+          <div class="stat-l">Служебных ботов (вне счёта)</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs" id="filterTabs">
+          <button type="button" class="tab is-active" data-filter="pending">На проверке</button>
+          <button type="button" class="tab" data-filter="approved">Одобрены</button>
+          <button type="button" class="tab" data-filter="rejected">Отклонены</button>
+          <button type="button" class="tab" data-filter="system">Служебные боты</button>
+          <button type="button" class="tab" data-filter="all">Все</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnExport">Скачать JSON для Selectel</button>
+      </div>
+
+      <div class="app-list" id="appList"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      var API_BASE = "https://api.zorivant.ru";
+      var currentPin = sessionStorage.getItem("zorivant_owner_pin") || "";
+      var currentFilter = "pending";
+      var allItems = [];
+
+      var loginView = document.getElementById("loginView");
+      var panelView = document.getElementById("panelView");
+      var btnRefresh = document.getElementById("btnRefresh");
+      var btnLogout = document.getElementById("btnLogout");
+      var loginErr = document.getElementById("loginErr");
+      var appList = document.getElementById("appList");
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("is-show"); }, 2600);
+      }
+
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function formatSocialHref(s) {
+        var v = String(s || "").trim();
+        if (!v) return "";
+        if (/^https?:\/\//i.test(v)) return v;
+        if (v.indexOf("vk.com/") === 0 || v.indexOf("vk.me/") === 0) return "https://" + v;
+        if (/^[a-z0-9_.]{3,40}$/i.test(v)) return "https://vk.com/" + v;
+        return "";
+      }
+
+      async function loadData() {
+        loginErr.textContent = "";
+        try {
+          var r = await fetch(API_BASE + "/api/owner/applications", {
+            headers: { "X-Owner-Pin": currentPin }
+          });
+          var data = await r.json();
+          if (!r.ok || !data.ok) {
+            if (r.status === 401) {
+              sessionStorage.removeItem("zorivant_owner_pin");
+              currentPin = "";
+              loginView.style.display = "grid";
+              panelView.style.display = "none";
+              btnRefresh.style.display = "none";
+              btnLogout.style.display = "none";
+              loginErr.textContent = data.error || "Неверный пароль Владельца.";
+            } else {
+              showToast(data.error || "Ошибка сервера");
+            }
+            return;
+          }
+          sessionStorage.setItem("zorivant_owner_pin", currentPin);
+          loginView.style.display = "none";
+          panelView.style.display = "block";
+          btnRefresh.style.display = "inline-flex";
+          btnLogout.style.display = "inline-flex";
+
+          var st = data.stats || {};
+          document.getElementById("stApproved").textContent = (st.approved_count || 1) + " / " + (st.limit || 100);
+          document.getElementById("stPending").textContent = String(st.pending_count || 0);
+          document.getElementById("stLeft").textContent = String(st.slots_left != null ? st.slots_left : 99);
+          document.getElementById("stSys").textContent = String(st.system_bots_excluded || 1);
+
+          allItems = data.items || [];
+          renderList();
+        } catch (err) {
+          loginErr.textContent = "Не удалось соединиться с api.zorivant.ru. Проверьте интернет или DNS.";
+        }
+      }
+
+      function renderList() {
+        var list = allItems.filter(function (it) {
+          if (currentFilter === "system") return !!it.is_system;
+          if (currentFilter === "all") return true;
+          return !it.is_system && it.status === currentFilter;
+        });
+        if (!list.length) {
+          appList.innerHTML = '<div class="card"><p class="muted">В этом разделе пока пусто.</p></div>';
+          return;
+        }
+        appList.innerHTML = list.map(function (it) {
+          var cls = it.is_system ? "is-system" : ("is-" + it.status);
+          var badgeHtml = "";
+          if (it.is_system) {
+            badgeHtml = '<span class="pill p-system">СИСТЕМНЫЙ БОТ · ВНЕ СЧЁТА</span>';
+          } else if (it.status === "approved") {
+            var fn = it.founder_num ? ("FOUNDER #" + String(it.founder_num).padStart(3, "0")) : "ОДОБРЕНО";
+            badgeHtml = '<span class="pill p-approved">' + fn + ' · ID #' + esc(it.user_id) + '</span>';
+          } else if (it.status === "rejected") {
+            badgeHtml = '<span class="pill p-rejected">ОТКЛОНЕНО</span>';
+          } else {
+            badgeHtml = '<span class="pill p-pending">НА ПРОВЕРКЕ</span>';
+          }
+          var socHref = formatSocialHref(it.social);
+          var socHtml = socHref
+            ? '<a href="' + esc(socHref) + '" target="_blank" rel="noopener noreferrer">' + esc(it.social) + '</a>'
+            : esc(it.social);
+          var typeLabel = it.app_type === "team" ? ("Команда: " + esc(it.team_role)) : "Основатель (Founders)";
+          var btns = "";
+          if (!it.is_system && it.founder_num !== 1) {
+            if (it.status !== "approved") {
+              btns += '<button type="button" class="btn btn-accent btn-sm js-act" data-code="' + esc(it.claim_code) + '" data-dec="approve">Одобрить в Основатели</button>';
+            }
+            if (it.status !== "rejected") {
+              btns += '<button type="button" class="btn btn-danger btn-sm js-act" data-code="' + esc(it.claim_code) + '" data-dec="reject">Отклонить</button>';
+            }
+            if (it.status !== "pending") {
+              btns += '<button type="button" class="btn btn-sm js-act" data-code="' + esc(it.claim_code) + '" data-dec="reset">Вернуть на проверку</button>';
+            }
+          }
+          return (
+            '<article class="app-item ' + cls + '">' +
+              '<div class="app-head">' +
+                '<div><div class="app-name">' + esc(it.name) + (it.age ? (' <span class="muted">(' + esc(it.age) + ' лет)</span>') : '') + '</div>' +
+                '<div class="muted mono" style="font-size:12px;margin-top:2px;">Код: ' + esc(it.claim_code) + ' · ' + typeLabel + '</div></div>' +
+                badgeHtml +
+              '</div>' +
+              '<div class="meta-grid">' +
+                '<span>Город: <strong>' + esc(it.city) + '</strong></span>' +
+                '<span>Контакт: ' + socHtml + '</span>' +
+                (it.email ? ('<span>Email: <strong>' + esc(it.email) + '</strong></span>') : '') +
+                (it.referrer ? ('<span>От участника: <strong>' + esc(it.referrer) + '</strong></span>') : '') +
+                '<span>Подано: ' + esc(it.created_at) + '</span>' +
+              '</div>' +
+              (it.team_exp ? ('<div class="muted">Опыт: ' + esc(it.team_exp) + '</div>') : '') +
+              (it.owner_note ? ('<div class="muted">Заметка: ' + esc(it.owner_note) + '</div>') : '') +
+              (btns ? ('<div class="actions">' + btns + '</div>') : '') +
+            '</article>'
+          );
+        }).join("");
+
+        appList.querySelectorAll(".js-act").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var code = btn.getAttribute("data-code");
+            var dec = btn.getAttribute("data-dec");
+            btn.disabled = true;
+            try {
+              var r = await fetch(API_BASE + "/api/owner/decide", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
+                body: JSON.stringify({ claim_code: code, decision: dec })
+              });
+              var d = await r.json();
+              if (!r.ok || !d.ok) {
+                showToast(d.error || "Ошибка операции");
+              } else {
+                showToast(dec === "approve" ? "Одобрено! Счётчик и статус на zorivant.ru обновлены." : "Статус заявки обновлён.");
+                await loadData();
+              }
+            } catch (e) {
+              showToast("Ошибка сети при сохранении решения");
+            } finally {
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+
+      document.getElementById("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        currentPin = document.getElementById("pinInput").value.trim();
+        if (currentPin) loadData();
+      });
+
+      btnRefresh.addEventListener("click", function () { loadData(); showToast("Список обновлён"); });
+      btnLogout.addEventListener("click", function () {
+        sessionStorage.removeItem("zorivant_owner_pin");
+        currentPin = "";
+        loginView.style.display = "grid";
+        panelView.style.display = "none";
+        btnRefresh.style.display = "none";
+        btnLogout.style.display = "none";
+      });
+
+      document.querySelectorAll("#filterTabs .tab").forEach(function (t) {
+        t.addEventListener("click", function () {
+          document.querySelectorAll("#filterTabs .tab").forEach(function (x) { x.classList.toggle("is-active", x === t); });
+          currentFilter = t.getAttribute("data-filter");
+          renderList();
+        });
+      });
+
+      document.getElementById("btnExport").addEventListener("click", async function () {
+        try {
+          var r = await fetch(API_BASE + "/api/owner/export", { headers: { "X-Owner-Pin": currentPin } });
+          if (!r.ok) { showToast("Ошибка экспорта"); return; }
+          var blob = await r.blob();
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "zorivant_founders_backup_selectel.json";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("Резервная копия базы скачана");
+        } catch (e) {
+          showToast("Ошибка сети при экспорте");
+        }
+      });
+
+      if (currentPin) loadData();
+    })();
+  </script>
+</body>
+</html>
